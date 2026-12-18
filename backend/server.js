@@ -146,6 +146,7 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/academic', require('./routes/academic'));
 app.use('/api/enrollments', require('./routes/enrollments'));
 app.use('/api/learning', require('./routes/learning'));
+app.use('/api/labs', require('./routes/labs'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/notifications', require('./routes/notifications'));
 

@@ -20,6 +20,7 @@
         <li><a href="#" data-tab="learning"><span class="nav-icon">📚</span>My courses</a></li>
         <li><a href="#" data-tab="certificates"><span class="nav-icon">🏅</span>Certificates</a></li>
         <li><a href="#" data-tab="assessments"><span class="nav-icon">✎</span>Assessments</a></li>
+        <li><a href="#" data-tab="labs"><span class="nav-icon">🧪</span>IFINSTA Lab</a></li>
         <li><a href="#" data-tab="notifications"><span class="nav-icon">🔔</span>Notifications <span id="unreadBadge" class="badge badge-blue" style="display:none;">0</span></a></li>
         <li><a href="/Courses/"><span class="nav-icon">🔎</span>Explore courses</a></li>
       </ul>
@@ -165,6 +166,20 @@
           </div>
         </section>
 
+        <!-- IFINSTA Lab -->
+        <section id="tab-labs" style="display:none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>IFINSTA Lab</h2>
+                <p>Hands-on data labs: explore the dataset, edit your answer or code, save as you go — check instantly and unlock the next question when you pass.</p>
+              </div>
+            </div>
+            <div id="labList"><p class="muted">Loading labs...</p></div>
+            <div id="labWorkspace" style="margin-top:8px;"></div>
+          </div>
+        </section>
+
         <!-- Notifications -->
         <section id="tab-notifications" style="display:none;">
           <div class="panel">
@@ -230,12 +245,13 @@
       learning: { title: 'My courses', sub: 'Manage your enrolled courses and keep moving forward.' },
       certificates: { title: 'Certificates', sub: 'Your earned credentials and verification records.' },
       assessments: { title: 'Assessments', sub: 'Prove what you know with quizzes for your courses.' },
+      labs: { title: 'IFINSTA Lab', sub: 'Edit, save and check data answers question by question.' },
       notifications: { title: 'Notifications', sub: 'Payments, certificates, grades and support updates.' },
       learn: { title: 'Learn', sub: 'Complete lessons to build real skill and track your progress.' }
     };
 
     function showTab(tab) {
-      ['overview','learning','certificates','assessments','notifications','learn'].forEach(t => {
+      ['overview','learning','certificates','assessments','labs','notifications','learn'].forEach(t => {
         document.getElementById('tab-' + t).style.display = t === tab ? '' : 'none';
         document.querySelector(`.side-nav a[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
       });
@@ -245,6 +261,7 @@
       if (tab === 'certificates') renderCertificates();
       if (tab === 'overview') renderOverview();
       if (tab === 'assessments') renderAssessments();
+      if (tab === 'labs') renderLabs();
       if (tab === 'notifications') renderNotifications();
     }
 
@@ -740,6 +757,226 @@
       } catch (e) {
         area.innerHTML = `<div class="form-msg error" style="display:block;">${IFINSTA.esc(e.message || 'Could not load this quiz.')}</div>`;
       }
+    }
+
+    /* ---------- IFINSTA Lab (guided, auto-checked data questions) ---------- */
+    let labs = [];
+    let labsLoaded = false;
+    let openLabId = null;
+    let labSaveTimer = null;
+
+    async function fetchLabs() {
+      labs = [];
+      const courseIds = [...new Set(enrollments.map(e => String(e.course_id)))];
+      for (const cid of courseIds) {
+        try {
+          const exs = await IFINSTA.api('/api/labs/course/' + encodeURIComponent(cid));
+          const enr = enrollments.find(e => String(e.course_id) === cid);
+          (exs || []).forEach(e => labs.push({ ...e, course_title: enr ? enr.course_title : '' }));
+        } catch (e) { /* course without labs */ }
+      }
+      labsLoaded = true;
+    }
+
+    async function renderLabs() {
+      const wrap = document.getElementById('labList');
+      if (!wrap) return;
+      if (!labsLoaded) {
+        wrap.innerHTML = '<p class="muted">Loading labs...</p>';
+        await fetchLabs();
+      }
+      if (!labs.length) {
+        wrap.innerHTML = '<div class="empty-state"><h3>No labs in your courses yet</h3><p>Labs appear with datasets and guided questions in courses like Data Science with Python. Enrol to unlock the lab.</p><div style="margin-top:14px;"><a class="btn btn-primary btn-sm" href="/Courses/">Browse courses</a></div></div>';
+        return;
+      }
+      const byCourse = {};
+      labs.forEach(l => { (byCourse[l.course_id] = byCourse[l.course_id] || []).push(l); });
+      wrap.innerHTML = Object.values(byCourse).map(group => {
+        const passedCount = group.filter(l => l.passed).length;
+        return `
+          <div style="margin-bottom:22px;">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+              <h3 style="color:var(--navy);font-size:1rem;">🧪 ${IFINSTA.esc(group[0].course_title || 'Course lab')}</h3>
+              <span class="badge ${passedCount === group.length ? 'badge-green' : 'badge-gray'}">${passedCount}/${group.length} labs passed</span>
+            </div>
+            <div class="bar ${passedCount === group.length ? 'green' : ''}" style="margin-bottom:12px;"><span style="width:${group.length ? Math.round((passedCount / group.length) * 100) : 0}%"></span></div>
+            ${group.map((l, i) => {
+              const locked = i > 0 && !group[i - 1].passed;
+              const badge = l.passed
+                ? '<span class="badge badge-green">Passed ✓</span>'
+                : locked
+                  ? '<span class="badge badge-gray">Locked — pass the previous lab</span>'
+                  : '<span class="badge badge-blue">Question ' + (i + 1) + '</span>';
+              return `
+                <div class="enroll-item" style="align-items:center;">
+                  <div class="enroll-icon ${l.passed ? 'ic-teal' : 'ic-blue'}">${locked ? '🔒' : (i + 1)}</div>
+                  <div class="enroll-body">
+                    <h3 style="font-size:.96rem;">${IFINSTA.esc(l.title)}</h3>
+                    <p class="meta">${IFINSTA.esc(l.type === 'python' ? 'Python lab' : l.type === 'sql' ? 'SQL lab' : 'Data question')} • ${l.attempts || 0} attempt${Number(l.attempts || 0) === 1 ? '' : 's'}${l.best_score !== null && l.best_score !== undefined ? ' • Best ' + Number(l.best_score).toFixed(0) + '%' : ''}${l.saved_answer ? ' • Draft saved' : ''}</p>
+                    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${badge}
+                      ${locked
+                        ? '<button class="btn btn-outline btn-sm" disabled>Locked</button>'
+                        : `<button class="btn ${l.passed ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="openLab(${l.id})">${l.passed ? 'Review lab' : (l.attempts ? 'Continue lab' : 'Start lab')}</button>`}
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }).join('');
+    }
+
+    function labDatasetTable(ex) {
+      const p = ex.dataset_preview;
+      if (!p || !p.headers || !p.headers.length) return '';
+      return `
+        <div style="margin:16px 0;">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--navy);font-size:.9rem;">Dataset: ${IFINSTA.esc(ex.dataset_name || 'data')}</strong>
+            <span class="muted" style="font-size:.8rem;">First ${p.rows.length} rows</span>
+          </div>
+          <div style="overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:260px;">
+            <table class="table-compact" style="width:100%;">
+              <thead><tr>${p.headers.map(h => `<th>${IFINSTA.esc(h)}</th>`).join('')}</tr></thead>
+              <tbody>${p.rows.map(r => `<tr>${r.map(c => `<td>${IFINSTA.esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    async function openLab(id) {
+      openLabId = id;
+      const area = document.getElementById('labWorkspace');
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      area.innerHTML = '<p class="muted">Loading lab...</p>';
+      area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try {
+        const ex = await IFINSTA.api('/api/labs/' + id);
+        const group = labs.filter(l => String(l.course_id) === String(ex.course_id));
+        const idx = group.findIndex(l => String(l.id) === String(id));
+        const passedCount = group.filter(l => l.passed).length;
+        const initial = ex.saved_answer || ex.starter_code || '';
+        const isPython = ex.type === 'python';
+        area.innerHTML = `
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <div style="font-size:.78rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;">IFINSTA Lab · Question ${(idx + 1)} of ${group.length}</div>
+              <h3 style="color:var(--navy);font-size:1.2rem;margin-top:4px;">${IFINSTA.esc(ex.title)}</h3>
+              <p class="muted" style="font-size:.88rem;margin-top:2px;">${IFINSTA.esc(ex.course_title || '')} · ${passedCount}/${group.length} passed</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('labWorkspace').innerHTML='';openLabId=null;">Close lab</button>
+          </div>
+          <div class="bar ${passedCount === group.length ? 'green' : ''}" style="margin:12px 0;"><span style="width:${group.length ? Math.round((passedCount / group.length) * 100) : 0}%"></span></div>
+          ${ex.description ? `<p style="margin-top:6px;">${IFINSTA.esc(ex.description)}</p>` : ''}
+          ${ex.instructions ? `<div class="callout" style="margin-top:12px;white-space:pre-line;">${IFINSTA.esc(ex.instructions)}</div>` : ''}
+          ${labDatasetTable(ex)}
+          <label for="labEditor" style="display:block;font-weight:700;color:var(--navy);font-size:.9rem;margin-bottom:8px;">${isPython ? 'Your Python code' : ex.type === 'sql' ? 'Your SQL query' : 'Your answer'}</label>
+          <textarea id="labEditor" rows="${isPython ? 12 : 8}" spellcheck="false" placeholder="${isPython ? '# import csv, read the dataset, print your answer' : ex.type === 'sql' ? 'SELECT ... FROM orders ...' : 'Type your answer'}" style="width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.55;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0f1f38;color:#e8f0fe;">${IFINSTA.esc((ex.saved_answer !== null && ex.saved_answer !== undefined ? ex.saved_answer : initial) || '')}</textarea>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn btn-primary" id="labCheckBtn" onclick="checkLab(${ex.id})" ${ex.passed ? 'disabled' : ''}>${ex.passed ? 'Lab passed ✓' : 'Check my answer'}</button>
+            <button class="btn btn-outline" id="labSaveBtn" onclick="saveLabDraft(true)">Save draft</button>
+            <span id="draftStatus" class="muted" style="font-size:.84rem;">${ex.saved_answer ? 'Draft restored from your last save.' : 'Edits auto-save as you type.'}</span>
+          </div>
+          <div id="labFeedback" style="margin-top:16px;"></div>
+          <div id="labNextSlot" style="margin-top:14px;"></div>`;
+        const editor = document.getElementById('labEditor');
+        editor.addEventListener('input', () => {
+          const st = document.getElementById('draftStatus');
+          if (st) st.textContent = 'Editing…';
+          clearTimeout(labSaveTimer);
+          labSaveTimer = setTimeout(() => saveLabDraft(false), 900);
+        });
+        if (ex.passed) {
+          document.getElementById('labFeedback').innerHTML = '<div class="callout-success">You passed this lab. Review your saved answer anytime, or move to the next question.</div>';
+          renderLabNext(ex.id);
+        }
+      } catch (e) {
+        area.innerHTML = `<div class="form-msg error" style="display:block;">${IFINSTA.esc(e.message || 'Could not open this lab.')}</div>`;
+      }
+    }
+
+    function renderLabNext(currentId) {
+      const slot = document.getElementById('labNextSlot');
+      if (!slot) return;
+      const cur = labs.find(l => String(l.id) === String(currentId));
+      if (!cur) { slot.innerHTML = ''; return; }
+      const group = labs.filter(l => String(l.course_id) === String(cur.course_id));
+      const idx = group.findIndex(l => String(l.id) === String(currentId));
+      const next = group[idx + 1];
+      slot.innerHTML = next && cur.passed
+        ? `<button class="btn btn-primary" onclick="openLab(${next.id})">Next question: ${IFINSTA.esc(next.title)} →</button>`
+        : (cur.passed && idx === group.length - 1 ? '<div class="callout-success">🎉 You completed every lab in this course. Amazing work!</div>' : '');
+    }
+
+    async function saveLabDraft(manual) {
+      if (!openLabId) return;
+      const editor = document.getElementById('labEditor');
+      const st = document.getElementById('draftStatus');
+      if (!editor) return;
+      try {
+        await IFINSTA.api('/api/labs/' + openLabId + '/draft', {
+          method: 'PUT',
+          body: JSON.stringify({ answer: editor.value })
+        });
+        if (st) st.textContent = 'Saved ✓ ' + IFINSTA.timeAgo(new Date().toISOString());
+        const local = labs.find(l => String(l.id) === String(openLabId));
+        if (local) local.saved_answer = editor.value;
+        if (manual) IFINSTA.toast('Draft saved. It will be here when you return.', 'success');
+      } catch (e) {
+        if (st) st.textContent = 'Could not save draft.';
+        if (manual) IFINSTA.toast(e.message || 'Could not save draft.', 'error');
+      }
+    }
+
+    async function checkLab(id) {
+      const editor = document.getElementById('labEditor');
+      const box = document.getElementById('labFeedback');
+      const btn = document.getElementById('labCheckBtn');
+      if (!editor || !box) return;
+      await saveLabDraft(false);
+      if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+      box.innerHTML = '<p class="muted">Running your answer against the dataset…</p>';
+      try {
+        const r = await IFINSTA.api('/api/labs/' + id + '/submit', {
+          method: 'POST',
+          body: JSON.stringify({ answer: editor.value })
+        });
+        const local = labs.find(l => String(l.id) === String(id));
+        if (local) {
+          local.attempts = (local.attempts || 0) + (r.alreadyPassed ? 0 : 1);
+          if (r.passed) { local.passed = true; local.best_score = 100; }
+          else local.best_score = Math.max(Number(local.best_score || 0), Number(r.score || 0));
+          local.saved_answer = editor.value;
+        }
+        let extra = '';
+        if (r.output) extra = `<pre style="margin-top:12px;background:#0f1f38;color:#e8f0fe;padding:14px;border-radius:12px;overflow:auto;font-size:.88rem;">${IFINSTA.esc(r.output)}</pre>`;
+        if (r.result_rows && r.result_rows.length && r.result_columns) {
+          extra = `<div style="overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;"><table class="table-compact" style="width:100%;"><thead><tr>${r.result_columns.map(c => `<th>${IFINSTA.esc(c)}</th>`).join('')}</tr></thead><tbody>${r.result_rows.map(row => `<tr>${r.result_columns.map(c => `<td>${IFINSTA.esc(row[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        }
+        box.innerHTML = `
+          <div class="quiz-result ${r.passed ? 'passed' : 'failed'}" style="text-align:left;">
+            <span class="badge ${r.passed ? 'badge-green' : 'badge-red'}">${r.passed ? 'Passed — marked correct ✓' : 'Not correct yet'}</span>
+            <div style="margin-top:8px;white-space:pre-line;">${IFINSTA.esc(r.feedback || '')}</div>
+            <p class="muted" style="margin-top:8px;font-size:.86rem;">Score ${Number(r.score || 0)}%${r.attempts_left !== null && r.attempts_left !== undefined ? ' · ' + r.attempts_left + ' attempt(s) left' : ''}</p>
+          </div>${extra}`;
+        if (btn) { btn.disabled = !!r.passed; btn.textContent = r.passed ? 'Lab passed ✓' : 'Check my answer'; }
+        renderLabNext(id);
+        renderLabsListOnly();
+        if (r.passed) IFINSTA.toast('Lab passed — nice work! The next question is unlocked.', 'success', 'Marked correct ✓');
+      } catch (e) {
+        box.innerHTML = `<div class="form-msg error" style="display:block;">${IFINSTA.esc(e.message || 'Could not check your answer.')}</div>`;
+        if (btn) { btn.disabled = false; btn.textContent = 'Check my answer'; }
+      }
+    }
+
+    function renderLabsListOnly() {
+      // Re-render list progress without closing the open workspace.
+      const openId = openLabId;
+      const workspaceHtml = document.getElementById('labWorkspace') ? document.getElementById('labWorkspace').innerHTML : '';
+      renderLabs().then(() => {
+        if (openId && workspaceHtml) document.getElementById('labWorkspace').innerHTML = workspaceHtml;
+      });
     }
 
     document.getElementById('closeCertModal').addEventListener('click', () => document.getElementById('certModal').classList.remove('show'));

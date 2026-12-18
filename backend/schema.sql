@@ -300,3 +300,45 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_submissions_assessment ON submissions(assessment_id);
 CREATE INDEX IF NOT EXISTS idx_submissions_student ON submissions(student_id);
 CREATE INDEX IF NOT EXISTS idx_live_classes_course ON live_classes(course_id);
+
+-- IFINSTA Lab: hands-on data exercises with editable answers and auto-checking
+CREATE TABLE IF NOT EXISTS lab_exercises (
+  id INTEGER PRIMARY KEY,
+  course_id INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  instructions TEXT,
+  type TEXT NOT NULL DEFAULT 'sql' CHECK (type IN ('sql', 'answer', 'python')),
+  starter_code TEXT,
+  dataset_name TEXT,
+  dataset_csv TEXT,
+  dataset_sql TEXT,
+  expected_sql TEXT,
+  expected_answer TEXT,
+  answer_tolerance REAL DEFAULT 0,
+  pass_score INTEGER DEFAULT 100,
+  max_attempts INTEGER DEFAULT 0,
+  created_by INTEGER,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (course_id) REFERENCES courses(id),
+  FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS lab_submissions (
+  id INTEGER PRIMARY KEY,
+  lab_id INTEGER NOT NULL,
+  student_id INTEGER NOT NULL,
+  answer TEXT,
+  draft INTEGER DEFAULT 0,
+  passed INTEGER DEFAULT 0,
+  score INTEGER DEFAULT 0,
+  feedback TEXT,
+  attempt INTEGER DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (lab_id) REFERENCES lab_exercises(id),
+  FOREIGN KEY (student_id) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_lab_exercises_course ON lab_exercises(course_id);
+CREATE INDEX IF NOT EXISTS idx_lab_submissions_lab ON lab_submissions(lab_id, student_id);

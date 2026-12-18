@@ -33,7 +33,7 @@ On Windows PowerShell, if `npm.ps1` is blocked, use `cmd /c "npm start"`.
 npm run test:e2e
 ```
 
-This seeds a throwaway database, boots the real server on port 4317, and runs 72 checks:
+This seeds a throwaway database, boots the real server on port 4317, and runs 81 checks:
 every public page and dashboard, register/login, free enrolment, lesson completion to 100%,
 certificate claim + public verification, paid enrolment → pay → unlock, quiz auto-grading,
 reviews, notifications, instructor course/assessment/live-class creation, tutor/org/parent
@@ -49,12 +49,16 @@ dashboards, support contact + tickets, admin analytics, password reset, and auth
    (progress = completed lessons / total lessons).
 4. **Prove** — auto-graded quizzes (70% pass, up to 3 attempts, best score counts) with
    instant feedback and notifications at every step.
-5. **Earn** — claim a certificate with a unique credential ID (`IFINSTA-2026-XXXX`) and a
+5. **Lab** — IFINSTA Lab guided data questions: dataset preview, editable SQL/Python/answer
+   editor with auto-saving drafts, instant auto-marking (correct = passed), attempt history,
+   and sequential unlock (pass one lab to open the next). Python labs run in a sandbox with
+   the dataset as a CSV file.
+6. **Earn** — claim a certificate with a unique credential ID (`IFINSTA-2026-XXXX`) and a
    public verification page anyone can open — no screenshots needed.
 
 ## Roles & dashboards
 
-- **Student** — overview, my courses, lesson workspace, assessments (take quizzes), certificates with print/view, notifications.
+- **Student** — overview, my courses, lesson workspace, assessments (take quizzes), IFINSTA Lab (guided data questions with datasets, editable SQL/Python, auto-saved drafts, instant marking), certificates with print/view, notifications.
 - **Instructor** — stats, create courses, create assessments + questions, grade submissions, schedule live classes, student progress.
 - **Tutor** — assigned learners sorted by risk, live sessions to join.
 - **Organization** — team members, certificates, enrolments, spend.

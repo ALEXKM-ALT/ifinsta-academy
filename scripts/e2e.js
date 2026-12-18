@@ -118,7 +118,8 @@ async function main() {
     check('course catalogue', courses.total >= 8, `${courses.total} courses`);
     const web = courses.courses.find(c => c.title.includes('Web Development'));
     const python = courses.courses.find(c => c.title.includes('Python Programming'));
-    check('free + paid courses present', !!web && !!python);
+    const data = courses.courses.find(c => c.title.includes('Data Science with Python'));
+    check('free + paid courses present', !!web && !!python && !!data);
 
     const detail = await req('/api/courses/' + web.id);
     check('course detail curriculum', (detail.modules || []).length > 0);
@@ -207,6 +208,54 @@ async function main() {
     const sdash = await req('/api/dashboard/student', { token });
     check('student dashboard stats', sdash.stats.enrolled >= 2 && sdash.stats.certificates >= 1, `${sdash.stats.enrolled} enrolled`);
     check('student dashboard assessments', sdash.assessments.length >= 1);
+
+    // --- IFINSTA Lab: dataset, draft save, auto-check SQL + Python -----------
+    const dataEnroll = await req('/api/enrollments', { method: 'POST', token, body: { course_id: data.id } });
+    check('data science enrolment (paid)', dataEnroll.payment_required === true);
+    await req(`/api/payments/${dataEnroll.payment_id}/pay`, { method: 'POST', token });
+
+    const labs = await req('/api/labs/course/' + data.id, { token });
+    check('lab exercises listed with dataset', labs.length >= 4 && labs[0].dataset_preview.headers.includes('order_id'), `${labs.length} labs`);
+    const sqlLab = labs.find(l => l.type === 'sql');
+    const pythonLab = labs.find(l => l.type === 'python');
+    check('lab has SQL + Python exercises', !!sqlLab && !!pythonLab);
+
+    const labDetail = await req('/api/labs/' + sqlLab.id, { token });
+    check('lab detail hides expected answer', labDetail.expected_sql === undefined);
+
+    await req('/api/labs/' + sqlLab.id + '/draft', { method: 'PUT', token, body: { answer: 'SELECT 1' } });
+    const afterDraft = await req('/api/labs/' + sqlLab.id, { token });
+    check('lab draft auto-saves', afterDraft.saved_answer === 'SELECT 1');
+
+    const wrong = await req('/api/labs/' + sqlLab.id + '/submit', {
+      method: 'POST', token,
+      body: { answer: 'SELECT order_id FROM orders WHERE 0' }
+    });
+    check('lab wrong answer marked incorrect', wrong.passed === false && wrong.score < 100, `score ${wrong.score}`);
+
+    const right = await req('/api/labs/' + sqlLab.id + '/submit', {
+      method: 'POST', token,
+      body: { answer: 'SELECT order_id, customer, quantity * unit_price AS total FROM orders WHERE quantity * unit_price > 1000 ORDER BY total DESC' }
+    });
+    check('lab correct SQL marked correct', right.passed === true && right.score === 100, right.feedback);
+
+    const history = await req('/api/labs/' + sqlLab.id + '/my-submissions', { token });
+    check('lab attempt history saved', history.length >= 2 && history.some(h => h.passed), `${history.length} attempts`);
+
+    const pythonSolution = [
+      'import csv',
+      'from collections import defaultdict',
+      'totals = defaultdict(float)',
+      "with open('orders.csv') as f:",
+      '    for row in csv.DictReader(f):',
+      "        totals[row['region']] += int(row['quantity']) * float(row['unit_price'])",
+      'for region, revenue in sorted(totals.items(), key=lambda kv: kv[1], reverse=True):',
+      "    print(f'{region}: {revenue:.2f}')"
+    ].join('\n');
+    const pythonResult = await req('/api/labs/' + pythonLab.id + '/submit', {
+      method: 'POST', token, body: { answer: pythonSolution }
+    });
+    check('lab Python code runs and passes', pythonResult.passed === true, (pythonResult.feedback || '').slice(0, 120));
 
     // --- Password reset round-trip -----------------------------------------
     const forgot = await req('/api/auth/forgot-password', { method: 'POST', body: { email } });

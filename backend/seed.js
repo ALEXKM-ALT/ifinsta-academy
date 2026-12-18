@@ -29,6 +29,7 @@ async function seed() {
 
   // Clear data in dependency-safe order
   [
+    'lab_submissions', 'lab_exercises',
     'lesson_progress', 'submissions', 'questions', 'assessments', 'lessons', 'modules',
     'reviews', 'certificates', 'payments', 'enrollments', 'live_classes',
     'tutor_assignments', 'parent_links', 'notifications', 'contact_messages',
@@ -326,6 +327,104 @@ async function seed() {
   addQuestion(dataCheckpoint, 'Overfitting means a model performs well on training data but poorly on new data.', 'true_false', ['True', 'False'], 'True', 25);
   addQuestion(dataCheckpoint, 'Which metric is best for a balanced classification problem?', 'multiple_choice', ['Accuracy', 'Mean squared error', 'R-squared', 'Silhouette score'], 'Accuracy', 25);
   addQuestion(dataCheckpoint, 'What does RMSE stand for?', 'short_answer', null, 'Root Mean Squared Error', 25);
+
+  // IFINSTA Lab exercises for Data Science (datasets + auto-checked answers)
+  const labOrderRows = [
+    [101, 'Amina', 'Nairobi', 'Laptop', 1, 85000, '2026-09-03'],
+    [102, 'Brian', 'Mombasa', 'Mouse', 4, 1200, '2026-09-04'],
+    [103, 'Cathy', 'Kisumu', 'Keyboard', 2, 4500, '2026-09-05'],
+    [104, 'David', 'Nairobi', 'Cable', 3, 300, '2026-09-06'],
+    [105, 'Esther', 'Nakuru', 'Monitor', 2, 18000, '2026-09-07'],
+    [106, 'Frank', 'Mombasa', 'Headphones', 1, 6500, '2026-09-08'],
+    [107, 'Grace', 'Kisumu', 'Laptop', 1, 92000, '2026-09-09'],
+    [108, 'Hassan', 'Nairobi', 'Mouse', 1, 950, '2026-09-10'],
+    [109, 'Irene', 'Nakuru', 'Keyboard', 1, 4700, '2026-09-11'],
+    [110, 'John', 'Mombasa', 'Monitor', 1, 17500, '2026-09-12'],
+    [111, 'Kavya', 'Kisumu', 'Cable', 5, 320, '2026-09-13'],
+    [112, 'Liam', 'Nairobi', 'Headphones', 2, 6900, '2026-09-14']
+  ];
+  const labOrdersCsv = 'order_id,customer,region,product,quantity,unit_price,order_date\n' +
+    labOrderRows.map(r => r.join(',')).join('\n');
+  const labOrdersSql =
+    'CREATE TABLE orders (order_id INTEGER, customer TEXT, region TEXT, product TEXT, quantity INTEGER, unit_price REAL, order_date TEXT);' +
+    labOrderRows.map(r => {
+      const vals = r.map(v => typeof v === 'string' ? `'${v.replace(/'/g, "''")}'` : v).join(', ');
+      return `INSERT INTO orders VALUES (${vals});`;
+    }).join(' ');
+  const labTotalRevenue = labOrderRows.reduce((s, r) => s + r[4] * r[5], 0);
+
+  const addLab = (title, description, instructions, type, starter, expectedSql, expectedAnswer, tolerance) => insert(
+    `INSERT INTO lab_exercises
+      (course_id, title, description, instructions, type, starter_code, dataset_name, dataset_csv,
+       dataset_sql, expected_sql, expected_answer, answer_tolerance, max_attempts, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, 'orders.csv — IFINSTA sample store', ?, ?, ?, ?, ?, 0, ?)`,
+    [
+      dataId, title, description, instructions, type, starter,
+      labOrdersCsv, labOrdersSql, expectedSql || null, expectedAnswer ?? null, tolerance || 0, sarahId
+    ]
+  );
+
+  addLab(
+    'Lab 1: Big Orders Report',
+    'Find the orders worth more than KES 1,000 using the IFINSTA sample store dataset.',
+    'Table: orders(order_id, customer, region, product, quantity, unit_price, order_date).\n\nWrite a SELECT that returns order_id, customer and the order total (quantity * unit_price, alias it AS total) for orders worth more than 1000, highest total first.',
+    'sql',
+    'SELECT order_id, customer,\n       quantity * unit_price AS total\nFROM orders\nWHERE\nORDER BY total DESC;',
+    'SELECT order_id, customer, quantity * unit_price AS total FROM orders WHERE quantity * unit_price > 1000 ORDER BY total DESC',
+    null, 0
+  );
+
+  addLab(
+    'Lab 2: Revenue by Region',
+    'Aggregate the sample store data to see which region earns the most.',
+    'Using the same orders table, write a SELECT that returns region, the number of orders (COUNT(*) AS orders) and total revenue (SUM(quantity * unit_price) AS revenue), grouped by region and ordered by revenue from highest to lowest.',
+    'sql',
+    'SELECT region,\n       COUNT(*) AS orders,\n       SUM(quantity * unit_price) AS revenue\nFROM orders\nGROUP BY region\nORDER BY revenue DESC;',
+    'SELECT region, COUNT(*) AS orders, SUM(quantity * unit_price) AS revenue FROM orders GROUP BY region ORDER BY revenue DESC',
+    null, 0
+  );
+
+  addLab(
+    'Lab 3: Total Revenue Check',
+    'Data interpretation: compute the store\u2019s total revenue from the dataset.',
+    `Look at the orders dataset above. What is the total revenue across ALL orders (quantity * unit_price summed)? Enter just the number, e.g. 123456.50.`,
+    'answer',
+    '',
+    null,
+    String(labTotalRevenue.toFixed(2)),
+    0.01
+  );
+
+  const labRegionRevenue = {};
+  labOrderRows.forEach(r => {
+    labRegionRevenue[r[2]] = (labRegionRevenue[r[2]] || 0) + r[4] * r[5];
+  });
+  const labPythonExpected = Object.entries(labRegionRevenue)
+    .sort((a, b) => b[1] - a[1])
+    .map(([region, revenue]) => `${region}: ${revenue.toFixed(2)}`)
+    .join('\n');
+
+  addLab(
+    'Lab 4 (Python): Revenue by Region',
+    'Notebook-style lab: edit Python, run it against orders.csv, and match the expected output.',
+    'The file orders.csv is in your workspace (preview below). Write Python that reads it, totals quantity * unit_price per region, and prints one line per region in the form "Region: revenue" with revenue to 2 decimals, highest first — e.g. "Nairobi: 12345.00".',
+    'python',
+    [
+      'import csv',
+      'from collections import defaultdict',
+      '',
+      'totals = defaultdict(float)',
+      "with open('orders.csv') as f:",
+      '    for row in csv.DictReader(f):',
+      "        totals[row['region']] += int(row['quantity']) * float(row['unit_price'])",
+      '',
+      'for region, revenue in sorted(totals.items(), key=lambda kv: kv[1], reverse=True):',
+      "    print(f'{region}: {revenue:.2f}')"
+    ].join('\n'),
+    null,
+    labPythonExpected,
+    0
+  );
 
   // Enrollments and progress
   const addEnrollment = (userId, courseId, progress, completed, paymentStatus = 'paid') => insert(
