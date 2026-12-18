@@ -625,7 +625,15 @@
     }
 
     function lessonNotesHtml(lesson) {
-      const lines = String(lesson.transcript || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      let lines = String(lesson.transcript || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length && lesson.content) {
+        // Fallback for lessons without authored notes: turn the lesson
+        // summary into bit-by-bit study points so notes always appear.
+        const sentences = String(lesson.content).split('. ').map(s => s.trim().replace(/\.$/, '')).filter(Boolean);
+        lines = sentences.map((s, i) => `BIT ${i + 1} — ${s}.`);
+        lines.push('TRY IT — Write the key steps from memory, then open the lesson resource and check yourself.');
+        lines.push('EXAM FOCUS — Be able to explain this lesson in your own words and give one example.');
+      }
       if (!lines.length) return '';
       const items = lines.map(line => {
         if (/^EXAM FOCUS\s*—/i.test(line)) {

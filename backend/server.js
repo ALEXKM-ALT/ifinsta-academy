@@ -29,11 +29,19 @@ app.use(cors({
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
-// Static assets
+// Static assets — HTML pages are never cached so dashboard updates
+// (new lesson notes/practice UI) reach browsers immediately.
+function noCacheHtml(res, filePath) {
+  if (filePath.endsWith('.html')) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+}
 const publicDir = path.join(__dirname, '../public website');
-app.use(express.static(publicDir, { maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
-app.use('/assets', express.static(path.join(publicDir, 'assets')));
-app.use('/core', express.static(path.join(__dirname, '../core')));
+app.use(express.static(publicDir, { maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0, setHeaders: noCacheHtml }));
+app.use('/assets', express.static(path.join(publicDir, 'assets'), { setHeaders: noCacheHtml }));
+app.use('/core', express.static(path.join(__dirname, '../core'), { setHeaders: noCacheHtml }));
 app.use('/modules', express.static(path.join(__dirname, '../modules')));
 app.use('/config', express.static(path.join(__dirname, '../config')));
 
