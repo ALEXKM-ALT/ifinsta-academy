@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent / Guardian Dashboard - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <div class="sidebar-label">Family</div>
+      <ul class="side-nav">
+        <li><a href="#" class="active" data-tab="overview"><span class="nav-icon">⌂</span>Overview</a></li>
+        <li><a href="#" data-tab="progress"><span class="nav-icon">▤</span>Course progress</a></li>
+      </ul>
+      <div class="sidebar-label">Account</div>
+      <ul class="side-nav">
+        <li><a href="/Courses/"><span class="nav-icon">🔎</span>Explore courses</a></li>
+        <li><a href="/" ><span class="nav-icon">↗</span>Website home</a></li>
+        <li><a href="#" id="logoutBtn"><span class="nav-icon">⎋</span>Sign out</a></li>
+      </ul>
+      <div class="sidebar-foot"><div class="user-chip"><div class="avatar" id="userAvatar">U</div><div class="meta"><strong id="userName">Parent</strong><span id="userRole">parent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar"><div><h1 id="pageTitle">Overview</h1><p id="pageSubtitle">See how your learners are progressing — and celebrate the wins.</p></div><a class="btn btn-outline btn-sm" href="/Courses/">Browse courses</a></div>
+      <div class="content">
+        <div id="globalMsg" class="form-msg" aria-live="polite"></div>
+        <section id="tab-overview">
+          <div class="stat-grid">
+            <div class="stat-card"><div class="label">Learners</div><div class="value" id="statChildren">0</div><div class="note">Linked to you</div></div>
+            <div class="stat-card"><div class="label">Courses in progress</div><div class="value" id="statCourses">0</div><div class="note">Active enrolments</div></div>
+            <div class="stat-card"><div class="label">Certificates earned</div><div class="value" id="statCerts">0</div><div class="note">Verifiable proof</div></div>
+            <div class="stat-card"><div class="label">Average progress</div><div class="value" id="statProgress">0%</div><div class="note">Across linked learners</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div><h2>Your learners</h2><p>Progress at a glance.</p></div><a class="link" href="#" onclick="showTab('progress');return false;">Course detail</a></div>
+            <div id="childList"><p class="muted">Loading...</p></div>
+          </div>
+          <div class="callout" style="margin-top:18px;">Tip: encourage your learner to finish one lesson a day and take the quizzes in their Assessments tab — certificates only unlock at 100% completion.</div>
+        </section>
+        <section id="tab-progress" style="display:none;">
+          <div class="panel"><div class="panel-header"><div><h2>Course progress</h2><p>Every enrolment for your linked learners.</p></div></div><div id="progressList"><p class="muted">Loading...</p></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="/assets/app.js"></script>
+  <script>
+    const user = IFINSTA.requireAuth(['parent', 'super_admin']);
+    if (!user) throw new Error('Auth required');
+    document.getElementById('userName').textContent = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email;
+    document.getElementById('userAvatar').textContent = IFINSTA.initials(user.first_name, user.last_name);
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); IFINSTA.logout(); });
+
+    const tabMeta = {
+      overview: ['Overview', 'See how your learners are progressing — and celebrate the wins.'],
+      progress: ['Course progress', 'Every enrolment for your linked learners.']
+    };
+    function showTab(tab) {
+      Object.keys(tabMeta).forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? '' : 'none';
+        document.querySelector(`.side-nav a[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
+      });
+      document.getElementById('pageTitle').textContent = tabMeta[tab][0];
+      document.getElementById('pageSubtitle').textContent = tabMeta[tab][1];
+    }
+    document.querySelectorAll('.side-nav a[data-tab]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); showTab(a.dataset.tab); }));
+
+    async function load() {
+      const msgEl = document.getElementById('globalMsg');
+      try {
+        const dash = await IFINSTA.api('/api/dashboard/parent');
+        const s = dash.stats || {};
+        document.getElementById('statChildren').textContent = s.children || 0;
+        document.getElementById('statCourses').textContent = s.courses || 0;
+        document.getElementById('statCerts').textContent = s.certificates || 0;
+        document.getElementById('statProgress').textContent = (s.avg_progress || 0) + '%';
+
+        const children = dash.children || [];
+        document.getElementById('childList').innerHTML = children.length ? children.map(c => {
+          const p = Math.round(Number(c.avg_progress || 0));
+          return `
+            <div class="enroll-item">
+              <div class="avatar-sm">${IFINSTA.initials(c.first_name, c.last_name)}</div>
+              <div class="enroll-body">
+                <h3 style="font-size:.96rem;">${IFINSTA.esc(c.first_name)} ${IFINSTA.esc(c.last_name)}</h3>
+                <p class="meta">${IFINSTA.esc(c.email)} • ${c.course_count || 0} courses • ${c.certificates || 0} certificates</p>
+                <div class="bar green" style="margin-top:8px;"><span style="width:${Math.min(100, p)}%"></span></div>
+              </div>
+              <div class="enroll-side"><div class="pct">${p}%</div><div class="muted" style="font-size:.8rem;">avg progress</div></div>
+            </div>`;
+        }).join('') : '<div class="empty-state"><h3>No linked learners yet</h3><p>Ask IFINSTA support to link a learner account to yours. Reach us via the Help Center.</p><div style="margin-top:14px;"><a class="btn btn-primary btn-sm" href="/Help Center/">Contact support</a></div></div>';
+
+        const progress = dash.progress || [];
+        document.getElementById('progressList').innerHTML = progress.length ? progress.map(e => {
+          const done = Number(e.progress) >= 100 || e.completed;
+          return `
+            <div class="enroll-item">
+              <div class="enroll-icon ic-blue">${IFINSTA.esc(IFINSTA.iconFor(e.course_title))}</div>
+              <div class="enroll-body">
+                <h3 style="font-size:.96rem;">${IFINSTA.esc(e.course_title)}</h3>
+                <p class="meta">${IFINSTA.esc(e.first_name)} ${IFINSTA.esc(e.last_name)} • Enrolled ${IFINSTA.fmtDate(e.enrolled_at)} • ${done ? '<span style="color:#168a64;font-weight:700;">Completed</span>' : 'In progress'}</p>
+                <div class="bar ${done ? 'green' : ''}" style="margin-top:8px;"><span style="width:${Math.min(100, Number(e.progress || 0))}%"></span></div>
+              </div>
+              <div class="enroll-side"><div class="pct">${Math.min(100, Number(e.progress || 0))}%</div></div>
+            </div>`;
+        }).join('') : '<div class="empty-state"><h3>No course activity yet</h3><p>Progress will appear here as your learners study.</p></div>';
+      } catch (e) {
+        IFINSTA.setMsg(msgEl, 'Could not load parent dashboard. ' + (e.message || ''), 'error');
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

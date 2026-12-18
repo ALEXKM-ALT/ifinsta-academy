@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to IFINSTA Academy to continue learning, track progress, and earn certificates.">
+  <title>Sign in — IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <div class="brand-mark">IF</div>
+        <span>IFINSTA Academy<small>Learn. Build. Grow.</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/Courses/">Courses</a></li>
+        <li><a href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="/register">Create account</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="container">
+      <div class="auth-card">
+        <div class="eyebrow">Welcome back</div>
+        <h1>Sign in to your account</h1>
+        <p class="sub">Continue your learning, track your progress, and access your certificates.</p>
+
+        <div id="formMsg" class="form-msg" aria-live="polite"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Sign in</button>
+        </form>
+
+        <p class="auth-alt">Don't have an account? <a href="/register">Create one</a></p>
+        <p class="auth-alt" style="margin-top:10px;"><a href="#" id="forgotToggle" style="color:var(--blue);font-weight:600;">Forgot your password?</a></p>
+        <form id="forgotForm" style="display:none;margin-top:14px;">
+          <div class="field">
+            <label for="forgotEmail">Email address</label>
+            <input type="email" id="forgotEmail" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <button type="submit" class="btn btn-outline btn-block">Send reset link</button>
+          <p class="muted" style="font-size:.82rem;margin-top:8px;">If an account exists, we will create a reset link for you.</p>
+        </form>
+        <p class="auth-alt" style="margin-top:10px;"><a href="/Help Center/" style="color:var(--muted);font-weight:600;">Need help signing in?</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:0;padding-top:0;">
+        <span>© 2026 IFINSTA Academy.</span>
+        <span><a href="/" style="color:#9fb3ce;">Back to home</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    const toggle = document.getElementById('menuToggle');
+    const links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+
+    // If already signed in, go to dashboard
+    const existing = IFINSTA.getUser();
+    if (existing && IFINSTA.getToken()) {
+      window.location.href = IFINSTA.dashboardPath(existing.role);
+    }
+
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('formMsg');
+    const btn = document.getElementById('submitBtn');
+
+    document.getElementById('forgotToggle').addEventListener('click', (e) => {
+      e.preventDefault();
+      const f = document.getElementById('forgotForm');
+      f.style.display = f.style.display === 'none' ? '' : 'none';
+      document.getElementById('forgotEmail').focus();
+    });
+
+    document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      IFINSTA.clearMsg(msg);
+      const email = document.getElementById('forgotEmail').value.trim();
+      if (!email) return IFINSTA.setMsg(msg, 'Enter your email to receive a reset link.', 'error');
+      try {
+        const data = await IFINSTA.api('/api/auth/forgot-password', {
+          method: 'POST',
+          body: JSON.stringify({ email })
+        });
+        if (data.reset_url) {
+          IFINSTA.setMsg(msg, 'Reset link created (demo mode — no email is sent). Opening the reset page...', 'success');
+          setTimeout(() => window.location.href = data.reset_url.startsWith('/') ? data.reset_url : '/reset-password' + data.reset_url.slice(data.reset_url.indexOf('?')), 800);
+        } else {
+          IFINSTA.setMsg(msg, data.message || 'If an account exists for that email, a reset link has been created.', 'success');
+        }
+      } catch (err) {
+        IFINSTA.setMsg(msg, err.message || 'Could not request a reset right now.', 'error');
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      IFINSTA.clearMsg(msg);
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) {
+        IFINSTA.setMsg(msg, 'Please enter your email and password.', 'error');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const data = await IFINSTA.api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        if (!data || !data.token || !data.user) throw new Error('Login failed.');
+        IFINSTA.setSession(data.token, data.user);
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get('next');
+        const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+        window.location.href = safeNext || IFINSTA.dashboardPath(data.user.role);
+      } catch (err) {
+        IFINSTA.setMsg(msg, err.message || 'Unable to sign in. Please check your details and try again.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

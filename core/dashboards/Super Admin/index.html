@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <style>
+    body { background:#f5f7fa; }
+    .admin-shell{display:flex;min-height:100vh;}
+    .admin-side{width:250px;background:#1a1a2e;color:#fff;padding:1rem;position:sticky;top:0;align-self:flex-start;min-height:100vh;}
+    .admin-side h2{margin-bottom:1.5rem;font-size:1.1rem;}
+    .admin-side a{display:block;padding:.75rem;color:#cfd6e4;text-decoration:none;border-radius:8px;margin-bottom:4px;}
+    .admin-side a:hover,.admin-side a.active{background:#4361ee;color:#fff;}
+    .admin-main{flex:1;padding:2rem;}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+    .stat-card{background:#fff;padding:1.25rem;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+    .stat-card h3{color:#666;font-size:.9rem;margin-bottom:.35rem;}
+    .stat-card .value{font-size:2rem;font-weight:800;color:#4361ee;}
+    table{width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);border-collapse:collapse;}
+    th,td{padding:.9rem 1rem;text-align:left;border-bottom:1px solid #eee;font-size:.92rem;}
+    th{background:#f8f9fa;font-weight:700;color:#334;}
+    .panel{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:1.25rem;margin-bottom:1.5rem;}
+    .row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;}
+    .muted{color:#667;}
+    .msg{padding:12px 14px;border-radius:10px;margin-bottom:16px;display:none;}
+    .msg.error{display:block;background:#fff5f5;color:#b42318;border:1px solid #f3caca;}
+    .msg.success{display:block;background:#f2fbf7;color:#157a5a;border:1px solid #cfe8dc;}
+    @media (max-width:900px){.admin-shell{display:block;}.admin-side{width:auto;min-height:auto;position:relative;}}
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-side">
+      <h2>IFINSTA Academy</h2>
+      <div style="font-size:.8rem;color:#9fb0cc;margin:-8px 0 18px;" id="adminName">Admin</div>
+      <a href="#" class="active" data-view="dashboard">Dashboard</a>
+      <a href="#" data-view="users">Users</a>
+      <a href="#" data-view="courses">Courses</a>
+      <a href="#" data-view="enrollments">Enrollments</a>
+      <a href="#" data-view="payments">Payments</a>
+      <a href="#" data-view="certificates">Certificates</a>
+      <a href="#" data-view="support">Support</a>
+      <a href="/core/dashboards/Super Admin/index.html" id="refreshLink" style="margin-top:14px;">Refresh</a>
+      <a href="#" id="logout">Sign out</a>
+    </aside>
+
+    <main class="admin-main">
+      <div class="row" style="margin-bottom:1.25rem;">
+        <div>
+          <h1 id="viewTitle" style="margin-bottom:.25rem;">Super Admin Dashboard</h1>
+          <p class="muted" id="viewSub">Platform overview and management.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/">View website</a>
+      </div>
+
+      <div id="msg" class="msg"></div>
+
+      <section id="view-dashboard">
+        <div class="stats">
+          <div class="stat-card"><h3>Total Users</h3><div class="value" id="stat-users">0</div></div>
+          <div class="stat-card"><h3>Courses</h3><div class="value" id="stat-courses">0</div></div>
+          <div class="stat-card"><h3>Enrollments</h3><div class="value" id="stat-enrollments">0</div></div>
+          <div class="stat-card"><h3>Revenue (KES)</h3><div class="value" id="stat-revenue">0</div></div>
+          <div class="stat-card"><h3>Certificates</h3><div class="value" id="stat-certificates">0</div></div>
+          <div class="stat-card"><h3>Open Tickets</h3><div class="value" id="stat-tickets">0</div></div>
+        </div>
+        <div class="panel">
+          <div class="row" style="margin-bottom:12px;"><h2 style="font-size:1.1rem;">Recent users</h2><span class="muted">Latest registered accounts</span></div>
+          <div style="overflow:auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
+              <tbody id="users-table"><tr><td colspan="5" class="muted">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-users" style="display:none;">
+        <div class="panel">
+          <div class="row" style="margin-bottom:12px;"><h2 style="font-size:1.1rem;">Users</h2><span class="muted" id="usersCount"></span></div>
+          <div style="overflow:auto;"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Active</th></tr></thead><tbody id="all-users-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="view-courses" style="display:none;">
+        <div class="panel">
+          <div class="row" style="margin-bottom:12px;"><h2 style="font-size:1.1rem;">Courses</h2><span class="muted" id="coursesCount"></span></div>
+          <div style="overflow:auto;"><table><thead><tr><th>Title</th><th>Level</th><th>Price</th><th>Lessons</th><th>Enrollments</th></tr></thead><tbody id="courses-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="view-enrollments" style="display:none;">
+        <div class="panel">
+          <div class="row" style="margin-bottom:12px;"><h2 style="font-size:1.1rem;">Enrollments</h2><span class="muted" id="enrollmentsCount"></span></div>
+          <div style="overflow:auto;"><table><thead><tr><th>Student</th><th>Course</th><th>Progress</th><th>Completed</th><th>Enrolled</th></tr></thead><tbody id="enrollments-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="view-payments" style="display:none;">
+        <div class="panel">
+          <div class="row" style="margin-bottom:12px;"><h2 style="font-size:1.1rem;">Payments</h2><span class="muted" id="paymentsCount"></span></div>
+          <div style="overflow:auto;"><table><thead><tr><th>User</th><th>Course</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody id="payments-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="view-certificates" style="display:none;">
+        <div class="panel">
+          <div class="row" style="margin-bottom:12px;"><h2 style="font-size:1.1rem;">Certificates</h2><span class="muted" id="certsCount"></span></div>
+          <div style="overflow:auto;"><table><thead><tr><th>Certificate</th><th>Recipient</th><th>Course</th><th>Issued</th></tr></thead><tbody id="certs-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="view-support" style="display:none;">
+        <div class="panel">
+          <div class="row" style="margin-bottom:12px;"><h2 style="font-size:1.1rem;">Support tickets</h2><span class="muted" id="ticketsCount"></span></div>
+          <div style="overflow:auto;"><table><thead><tr><th>ID</th><th>Subject</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead><tbody id="tickets-table"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    const user = IFINSTA.requireAuth(['super_admin']);
+    if (!user) throw new Error('Auth required');
+    document.getElementById('adminName').textContent = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email;
+    document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); IFINSTA.logout(); });
+
+    function showMsg(text, type) {
+      const el = document.getElementById('msg');
+      el.className = 'msg ' + (type || 'error');
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+    function clearMsg() { const el = document.getElementById('msg'); el.style.display='none'; el.textContent=''; el.className='msg'; }
+    function fmtDate(d){ return IFINSTA.fmtDate(d); }
+    function esc(s){ return IFINSTA.esc(s); }
+
+    const views = ['dashboard','users','courses','enrollments','payments','certificates','support'];
+    const titles = {
+      dashboard:['Super Admin Dashboard','Platform overview and management.'],
+      users:['Users','Manage platform accounts.'],
+      courses:['Courses','Review courses available on the platform.'],
+      enrollments:['Enrollments','Track learner enrollments and progress.'],
+      payments:['Payments','Review payment records.'],
+      certificates:['Certificates','Issued learner certificates.'],
+      support:['Support tickets','Review support requests.']
+    };
+
+    async function showView(name) {
+      views.forEach(v => document.getElementById('view-' + v).style.display = v === name ? '' : 'none');
+      document.querySelectorAll('[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === name));
+      document.getElementById('viewTitle').textContent = titles[name][0];
+      document.getElementById('viewSub').textContent = titles[name][1];
+      clearMsg();
+      try {
+        if (name === 'dashboard') await loadDashboard();
+        if (name === 'users') await loadUsers();
+        if (name === 'courses') await loadCourses();
+        if (name === 'enrollments') await loadEnrollments();
+        if (name === 'payments') await loadPayments();
+        if (name === 'certificates') await loadCertificates();
+        if (name === 'support') await loadSupport();
+      } catch (e) {
+        showMsg(e.message || 'Failed to load data.', 'error');
+        if (e.status === 401 || e.status === 403) { IFINSTA.clearSession(); window.location.href = '/login'; }
+      }
+    }
+    document.querySelectorAll('[data-view]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); showView(a.dataset.view); }));
+
+    async function loadDashboard() {
+      const data = await IFINSTA.api('/api/admin/dashboard');
+      document.getElementById('stat-users').textContent = data.users ?? 0;
+      document.getElementById('stat-courses').textContent = data.courses ?? 0;
+      document.getElementById('stat-enrollments').textContent = data.enrollments ?? 0;
+      document.getElementById('stat-revenue').textContent = Number(data.revenue || 0).toLocaleString();
+      document.getElementById('stat-certificates').textContent = data.certificates ?? 0;
+      document.getElementById('stat-tickets').textContent = data.open_tickets ?? 0;
+      const users = await IFINSTA.api('/api/users?limit=10');
+      const rows = (users.users || []).slice(0, 10);
+      document.getElementById('users-table').innerHTML = rows.length ? rows.map(u => `
+        <tr><td>${esc(u.first_name)} ${esc(u.last_name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.is_active ? 'Active' : 'Inactive'}</td><td>${esc(fmtDate(u.created_at))}</td></tr>
+      `).join('') : '<tr><td colspan="5" class="muted">No users found.</td></tr>';
+    }
+
+    async function loadUsers() {
+      const data = await IFINSTA.api('/api/users?limit=100');
+      const rows = data.users || [];
+      document.getElementById('usersCount').textContent = `${data.total ?? rows.length} total`;
+      document.getElementById('all-users-table').innerHTML = rows.map(u => `<tr><td>${esc(u.first_name)} ${esc(u.last_name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${esc(u.phone || '-')}</td><td>${u.is_active ? 'Active':'Inactive'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No users found.</td></tr>';
+    }
+    async function loadCourses() {
+      const data = await IFINSTA.api('/api/courses?limit=100');
+      const rows = data.courses || [];
+      document.getElementById('coursesCount').textContent = `${data.total ?? rows.length} total`;
+      document.getElementById('courses-table').innerHTML = rows.map(c => `<tr><td>${esc(c.title)}</td><td>${esc(c.level || '-')}</td><td>${c.is_free ? 'Free' : 'KES ' + Number(c.price||0).toLocaleString()}</td><td>${c.lesson_count ?? 0}</td><td>${c.enrollment_count ?? 0}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No courses found.</td></tr>';
+    }
+    async function loadEnrollments() {
+      const rows = await IFINSTA.api('/api/admin/enrollments');
+      const list = Array.isArray(rows) ? rows : [];
+      document.getElementById('enrollmentsCount').textContent = `${list.length} total`;
+      document.getElementById('enrollments-table').innerHTML = list.map(e => `<tr><td>${esc(e.first_name)} ${esc(e.last_name)}<div class="muted" style="font-size:.8rem;">${esc(e.email||'')}</div></td><td>${esc(e.course_title)}</td><td>${Number(e.progress||0)}%</td><td>${Number(e.progress)>=100 || e.completed ? 'Yes':'No'}</td><td>${esc(fmtDate(e.enrolled_at))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No enrollments found.</td></tr>';
+    }
+    async function loadPayments() {
+      const rows = await IFINSTA.api('/api/payments');
+      const list = Array.isArray(rows) ? rows : [];
+      document.getElementById('paymentsCount').textContent = `${list.length} total`;
+      document.getElementById('payments-table').innerHTML = list.map(p => `<tr><td>${esc(p.first_name||'')} ${esc(p.last_name||'')}</td><td>${esc(p.course_title || '-')}</td><td>${esc(p.currency||'KES')} ${Number(p.amount||0).toLocaleString()}</td><td>${esc(p.payment_method||'-')}</td><td>${esc(p.status||'-')}</td><td>${esc(fmtDate(p.created_at))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No payments found.</td></tr>';
+    }
+    async function loadCertificates() {
+      const rows = await IFINSTA.api('/api/certificates');
+      const list = Array.isArray(rows) ? rows : [];
+      document.getElementById('certsCount').textContent = `${list.length} total`;
+      document.getElementById('certs-table').innerHTML = list.map(c => `<tr><td>${esc(c.certificate_number || ('IFINSTA-'+c.id))}</td><td>${esc(c.first_name||'')} ${esc(c.last_name||'')}</td><td>${esc(c.course_title||'')}</td><td>${esc(fmtDate(c.issued_at))}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No certificates found.</td></tr>';
+    }
+    async function loadSupport() {
+      const rows = await IFINSTA.api('/api/support');
+      const list = Array.isArray(rows) ? rows : [];
+      document.getElementById('ticketsCount').textContent = `${list.length} total`;
+      document.getElementById('tickets-table').innerHTML = list.map(t => `<tr><td>#${esc(t.id)}</td><td>${esc(t.subject)}</td><td>${esc(t.priority||'-')}</td><td>${esc(t.status||'-')}</td><td>${esc(fmtDate(t.created_at))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No tickets found.</td></tr>';
+    }
+
+    showView('dashboard');
+  </script>
+</body>
+</html>

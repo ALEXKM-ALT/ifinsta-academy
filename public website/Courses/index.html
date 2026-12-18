@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse IFINSTA Academy courses across technology, data, business and design. Learn practical skills and earn verifiable certificates.">
+  <title>Courses - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <div class="brand-mark">IF</div>
+        <span>IFINSTA Academy<small>Learn. Build. Grow.</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a class="active" href="/Courses/">Courses</a></li>
+        <li><a href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li>
+        <li><a href="/Pricing/">Pricing</a></li>
+        <li><a href="/verify/">Verify</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="/login" id="navSignIn">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="/register" id="navCta">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Course catalogue</div>
+        <h1>Find the skill that moves you forward</h1>
+        <p>Practical courses built around real outcomes. Filter by category, level and price, then start learning today.</p>
+        <div class="trust-strip" style="justify-content:flex-start;padding-bottom:0;">
+          <span>Free and paid options</span>
+          <span>Verifiable certificates</span>
+          <span>Self-paced with support</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:32px;">
+      <div class="container">
+        <div class="filters">
+          <label class="sr-only" for="searchInput">Search courses</label>
+          <input class="input" id="searchInput" type="search" placeholder="Search courses, topics or instructors..." autocomplete="off">
+          <label class="sr-only" for="levelFilter">Level</label>
+          <select class="select" id="levelFilter">
+            <option value="">All levels</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <label class="sr-only" for="priceFilter">Price</label>
+          <select class="select" id="priceFilter">
+            <option value="">All prices</option>
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </select>
+          <label class="sr-only" for="sortFilter">Sort</label>
+          <select class="select" id="sortFilter">
+            <option value="featured">Featured</option>
+            <option value="newest">Newest</option>
+            <option value="rating">Highest rated</option>
+            <option value="popular">Most learners</option>
+            <option value="price">Lowest price</option>
+          </select>
+        </div>
+        <div class="filter-pills" id="categoryPills" style="margin-bottom:24px;">
+          <button class="pill active" data-cat="">All categories</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px;">
+          <div id="coursesStatus" class="muted" aria-live="polite">Loading courses...</div>
+          <button class="btn btn-ghost btn-sm" id="clearFilters" type="button">Clear filters</button>
+        </div>
+        <div class="grid-3" id="coursesGrid"></div>
+
+        <div class="info-card" style="margin-top:32px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:4px;">Not sure which course fits?</h3>
+            <p style="margin:0;">Tell us your goal and we will point you to the right starting point.</p>
+          </div>
+          <a class="btn btn-primary" href="/Contact/">Talk to us</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" style="color:#fff;">
+            <div class="brand-mark">IF</div>
+            <span>IFINSTA Academy<small style="color:#8fa8c9;">Learn. Build. Grow.</small></span>
+          </a>
+          <p>Skills-first learning with real projects, meaningful assessments and publicly verifiable credentials.</p>
+        </div>
+        <div class="footer-col"><h4>Platform</h4><ul><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="/About/">About</a></li><li><a href="/Contact/">Contact</a></li><li><a href="/Help Center/">Help Center</a></li></ul></div>
+        <div class="footer-col"><h4>Account</h4><ul><li><a href="/register">Create account</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 IFINSTA Academy.</span><span>Skills for the real world.</span></div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    IFINSTA.initNav();
+
+    let allCourses = [];
+    let activeCategory = '';
+
+    const grid = document.getElementById('coursesGrid');
+    const status = document.getElementById('coursesStatus');
+
+    function renderCourses() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const level = document.getElementById('levelFilter').value;
+      const price = document.getElementById('priceFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      let list = allCourses.filter(c => {
+        const hay = `${c.title} ${c.description || ''} ${c.program_name || ''} ${c.instructor_first_name || ''} ${c.instructor_last_name || ''}`.toLowerCase();
+        const cat = c.category || IFINSTA.categoryFromTitle(c.title);
+        if (q && !hay.includes(q)) return false;
+        if (level && c.level !== level) return false;
+        if (price === 'free' && !(Number(c.price) === 0 || Number(c.is_free) === 1)) return false;
+        if (price === 'paid' && (Number(c.price) === 0 || Number(c.is_free) === 1)) return false;
+        if (activeCategory && cat !== activeCategory) return false;
+        return true;
+      });
+
+      if (sort === 'newest') list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      if (sort === 'rating') list.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0));
+      if (sort === 'popular') list.sort((a, b) => Number(b.enrollment_count || 0) - Number(a.enrollment_count || 0));
+      if (sort === 'price') list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+
+      status.textContent = `${list.length} course${list.length === 1 ? '' : 's'} available`;
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="info-card" style="grid-column:1/-1;text-align:center;">
+            <h3>No courses match those filters</h3>
+            <p>Try a different search or clear the filters to see the full catalogue.</p>
+            <button class="btn btn-primary btn-sm" id="emptyClear" type="button" style="margin-top:12px;">Clear filters</button>
+          </div>`;
+        document.getElementById('emptyClear').addEventListener('click', clearFilters);
+        return;
+      }
+      grid.innerHTML = list.map(c => IFINSTA.courseCard(c)).join('');
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('levelFilter').value = '';
+      document.getElementById('priceFilter').value = '';
+      document.getElementById('sortFilter').value = 'featured';
+      activeCategory = '';
+      document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === ''));
+      renderCourses();
+    }
+
+    async function loadCourses() {
+      grid.innerHTML = IFINSTA.skeletonCards(6);
+      try {
+        const [data, categories] = await Promise.all([
+          IFINSTA.api('/api/courses?limit=100'),
+          IFINSTA.api('/api/courses/categories')
+        ]);
+        allCourses = data.courses || [];
+        const pills = document.getElementById('categoryPills');
+        pills.innerHTML = '<button class="pill active" data-cat="">All categories</button>' +
+          categories.map(c => `<button class="pill" data-cat="${IFINSTA.esc(c.name)}">${IFINSTA.esc(c.name)} <span style="opacity:.65;">(${c.count})</span></button>`).join('');
+        renderCourses();
+      } catch (e) {
+        grid.innerHTML = '<div class="info-card" style="grid-column:1/-1;"><h3>Unable to load courses</h3><p>We could not connect to the catalogue. Please make sure the server is running and try again.</p></div>';
+        status.textContent = '';
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', IFINSTA.debounce(renderCourses, 150));
+    document.getElementById('levelFilter').addEventListener('change', renderCourses);
+    document.getElementById('priceFilter').addEventListener('change', renderCourses);
+    document.getElementById('sortFilter').addEventListener('change', renderCourses);
+    document.getElementById('clearFilters').addEventListener('click', clearFilters);
+    document.getElementById('categoryPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.cat || '';
+      renderCourses();
+    });
+
+    loadCourses();
+  </script>
+</body>
+</html>

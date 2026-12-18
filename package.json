@@ -1,0 +1,21 @@
+{
+  "name": "ifinsta-academy",
+  "version": "1.0.0",
+  "description": "A full learning management system and education ecosystem",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "seed": "node backend/seed.js",
+    "test:e2e": "node scripts/e2e.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "sql.js": "^1.8.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "cookie-parser": "^1.4.7"
+  }
+}

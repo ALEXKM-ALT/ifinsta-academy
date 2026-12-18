@@ -1,0 +1,23 @@
+name: "IFINSTA Academy"
+tagline: "LEARN. BUILD. GROW."
+description: "A full learning management system and education ecosystem"
+version: "1.0.0"
+
+branding:
+  colors:
+    primary: "#4361ee"
+    secondary: "#3f37c9"
+    accent: "#4cc9f0"
+  logo: "assets/logo.png"
+
+features:
+  - Public website
+  - Multi-role dashboards
+  - Academic hierarchy
+  - LMS engine
+  - Live classes
+  - Assessments & grading
+  - Payments
+  - Certificates
+  - Analytics
+  - Support tickets

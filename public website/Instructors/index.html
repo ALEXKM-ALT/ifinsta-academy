@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meet IFINSTA Academy instructors — practitioners who teach by building real work.">
+  <title>Instructors - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li>
+      </ul>
+      <div class="nav-actions"><a class="btn btn-ghost" href="/login" id="navSignIn">Sign in</a><a class="btn btn-primary btn-sm" href="/register" id="navCta">Start free</a></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Our instructors</div>
+        <h1>Learn from people who build</h1>
+        <p>Every IFINSTA instructor is a practitioner first. They teach the workflows they use at work — and their courses end in projects and proof, not just videos.</p>
+      </div>
+    </section>
+    <section class="section" style="padding-top:36px;">
+      <div class="container">
+        <p class="muted" id="instructorStatus" aria-live="polite">Loading instructors...</p>
+        <div class="instructor-grid" id="instructorGrid" style="margin-top:18px;"></div>
+        <div class="info-card" style="margin-top:36px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:4px;">Teach with IFINSTA</h3>
+            <p style="margin:0;">Publish courses, run live sessions and track every learner's evidence-based progress from your instructor dashboard.</p>
+          </div>
+          <a class="btn btn-primary" href="/register">Create an instructor account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a class="brand" href="/" style="color:#fff;"><div class="brand-mark">IF</div><span>IFINSTA Academy<small style="color:#8fa8c9;">Learn. Build. Grow.</small></span></a><p>Skills-first learning with real projects, meaningful assessments and publicly verifiable credentials.</p></div>
+        <div class="footer-col"><h4>Platform</h4><ul><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="/About/">About</a></li><li><a href="/Contact/">Contact</a></li><li><a href="/Help Center/">Help Center</a></li></ul></div>
+        <div class="footer-col"><h4>Account</h4><ul><li><a href="/register">Create account</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 IFINSTA Academy.</span><span>Taught by builders.</span></div>
+    </div>
+  </footer>
+  <script src="/assets/app.js"></script>
+  <script>
+    IFINSTA.initNav();
+    async function load() {
+      const grid = document.getElementById('instructorGrid');
+      const status = document.getElementById('instructorStatus');
+      grid.innerHTML = IFINSTA.skeletonCards(3);
+      try {
+        const people = await IFINSTA.api('/api/users/instructors');
+        const instructors = people.filter(p => p.role !== 'tutor');
+        status.textContent = `${instructors.length} instructor${instructors.length === 1 ? '' : 's'} teaching on IFINSTA`;
+        grid.innerHTML = instructors.length ? instructors.map(p => `
+          <article class="instructor-card">
+            <div class="instructor-head">
+              <div class="avatar-sm" style="width:52px;height:52px;font-size:1rem;">${IFINSTA.initials(p.first_name, p.last_name)}</div>
+              <div>
+                <h3>${IFINSTA.esc(p.first_name)} ${IFINSTA.esc(p.last_name)}</h3>
+                <div class="headline">${IFINSTA.esc(p.headline || 'IFINSTA Academy instructor')}</div>
+              </div>
+            </div>
+            <p>${IFINSTA.esc(p.bio || p.headline || 'Practitioner and educator at IFINSTA Academy.')}</p>
+            <div class="instructor-stats">
+              <span><strong>${p.course_count || 0}</strong> courses</span>
+              <span><strong>${IFINSTA.fmtNumber(p.student_count || 0)}</strong> learners taught</span>
+            </div>
+            <div style="margin-top:14px;"><a class="link-arrow" href="/Courses/">See their courses</a></div>
+          </article>`).join('') : '<div class="info-card" style="grid-column:1/-1;"><h3>Instructors joining soon</h3><p>New practitioner-led courses are on the way.</p></div>';
+      } catch (e) {
+        grid.innerHTML = '<div class="info-card" style="grid-column:1/-1;"><h3>Unable to load instructors</h3><p>Please make sure the IFINSTA server is running and refresh.</p></div>';
+        status.textContent = '';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

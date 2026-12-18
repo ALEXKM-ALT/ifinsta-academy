@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact IFINSTA Academy — questions, team training, partnerships and support.">
+  <title>Contact - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li>
+      </ul>
+      <div class="nav-actions"><a class="btn btn-ghost" href="/login" id="navSignIn">Sign in</a><a class="btn btn-primary btn-sm" href="/register" id="navCta">Start free</a></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Contact us</div>
+        <h1>Talk to a human</h1>
+        <p>Questions about a course, team training, partnerships or anything else — send a message and we will reply within one business day.</p>
+      </div>
+    </section>
+    <section class="section" style="padding-top:36px;">
+      <div class="container two-col">
+        <div class="panel">
+          <h2 style="color:var(--navy);font-size:1.3rem;margin-bottom:6px;">Send a message</h2>
+          <p class="muted" style="margin-bottom:18px;">Fields marked * are required.</p>
+          <div id="formMsg" class="form-msg" aria-live="polite"></div>
+          <form id="contactForm" novalidate>
+            <div class="form-grid-2">
+              <div class="field"><label for="name">Your name *</label><input id="name" required placeholder="Full name" autocomplete="name"></div>
+              <div class="field"><label for="email">Email address *</label><input id="email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+            </div>
+            <div class="field">
+              <label for="subject">Subject</label>
+              <select id="subject">
+                <option>General question</option><option>Course guidance</option><option>Team training</option>
+                <option>Partnerships</option><option>Certificate verification</option><option>Something else</option>
+              </select>
+            </div>
+            <div class="field"><label for="message">Message *</label><textarea id="message" rows="6" required placeholder="How can we help?"></textarea></div>
+            <button class="btn btn-primary btn-lg" type="submit" id="submitBtn" style="width:100%;">Send message</button>
+          </form>
+        </div>
+        <div>
+          <div class="info-card" style="margin-bottom:18px;">
+            <h3 style="margin-bottom:8px;">Student support</h3>
+            <p>Signed-in learners can open a tracked support ticket from the <a class="link" href="/Help Center/">Help Center</a> and follow replies in their dashboard notifications.</p>
+          </div>
+          <div class="info-card" style="margin-bottom:18px;">
+            <h3 style="margin-bottom:8px;">Teams & organizations</h3>
+            <p>Tell us your team size and the skills you want to build — we will propose a plan with reporting and onboarding.</p>
+          </div>
+          <div class="info-card">
+            <h3 style="margin-bottom:8px;">Teach with us</h3>
+            <p>Instructors and tutors: <a class="link" href="/register">create an account</a> as an instructor to publish courses, or browse <a class="link" href="/Instructors/">current instructors</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a class="brand" href="/" style="color:#fff;"><div class="brand-mark">IF</div><span>IFINSTA Academy<small style="color:#8fa8c9;">Learn. Build. Grow.</small></span></a><p>Skills-first learning with real projects, meaningful assessments and publicly verifiable credentials.</p></div>
+        <div class="footer-col"><h4>Platform</h4><ul><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="/About/">About</a></li><li><a href="/Contact/">Contact</a></li><li><a href="/Help Center/">Help Center</a></li></ul></div>
+        <div class="footer-col"><h4>Account</h4><ul><li><a href="/register">Create account</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 IFINSTA Academy.</span><span>We reply within one business day.</span></div>
+    </div>
+  </footer>
+  <script src="/assets/app.js"></script>
+  <script>
+    IFINSTA.initNav();
+    const msg = document.getElementById('formMsg');
+    const btn = document.getElementById('submitBtn');
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      IFINSTA.clearMsg(msg);
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        subject: document.getElementById('subject').value,
+        message: document.getElementById('message').value.trim()
+      };
+      if (!payload.name || !payload.email || !payload.message) return IFINSTA.setMsg(msg, 'Please fill in your name, email and message.', 'error');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const data = await IFINSTA.api('/api/support/contact', { method: 'POST', body: JSON.stringify(payload) });
+        IFINSTA.setMsg(msg, data.message || 'Thanks — your message has been received.', 'success');
+        e.target.reset();
+      } catch (err) {
+        IFINSTA.setMsg(msg, err.message || 'Could not send your message. Please try again.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Send message';
+      }
+    });
+  </script>
+</body>
+</html>

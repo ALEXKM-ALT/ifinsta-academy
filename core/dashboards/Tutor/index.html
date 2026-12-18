@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutor Dashboard - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <div class="sidebar-label">Tutoring</div>
+      <ul class="side-nav">
+        <li><a href="#" class="active" data-tab="overview"><span class="nav-icon">⌂</span>Overview</a></li>
+        <li><a href="#" data-tab="students"><span class="nav-icon">◐</span>My learners</a></li>
+        <li><a href="#" data-tab="sessions"><span class="nav-icon">◉</span>Live sessions</a></li>
+      </ul>
+      <div class="sidebar-label">Account</div>
+      <ul class="side-nav">
+        <li><a href="/Tutors/"><span class="nav-icon">◎</span>Public profile</a></li>
+        <li><a href="/" ><span class="nav-icon">↗</span>Website home</a></li>
+        <li><a href="#" id="logoutBtn"><span class="nav-icon">⎋</span>Sign out</a></li>
+      </ul>
+      <div class="sidebar-foot"><div class="user-chip"><div class="avatar" id="userAvatar">U</div><div class="meta"><strong id="userName">Tutor</strong><span id="userRole">tutor</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar"><div><h1 id="pageTitle">Overview</h1><p id="pageSubtitle">Spot struggling learners early — and help first.</p></div><a class="btn btn-outline btn-sm" href="/Courses/">Courses</a></div>
+      <div class="content">
+        <div id="globalMsg" class="form-msg" aria-live="polite"></div>
+        <section id="tab-overview">
+          <div class="stat-grid">
+            <div class="stat-card"><div class="label">Learners supported</div><div class="value" id="statStudents">0</div><div class="note">Assigned to you</div></div>
+            <div class="stat-card"><div class="label">At risk (&lt;25%)</div><div class="value" id="statRisk" style="color:#b42318;">0</div><div class="note">Needs attention first</div></div>
+            <div class="stat-card"><div class="label">Average progress</div><div class="value" id="statProgress">0%</div><div class="note">Across your learners</div></div>
+            <div class="stat-card"><div class="label">Live sessions</div><div class="value" id="statSessions">0</div><div class="note">Sessions you run</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div><h2>Needs attention</h2><p>Lowest progress first — reach out before they stall.</p></div><a class="link" href="#" onclick="showTab('students');return false;">All learners</a></div>
+            <div id="riskList"><p class="muted">Loading...</p></div>
+          </div>
+        </section>
+        <section id="tab-students" style="display:none;">
+          <div class="panel"><div class="panel-header"><div><h2>My learners</h2><p>Assigned learners and their course progress.</p></div></div><div id="studentList"><p class="muted">Loading...</p></div></div>
+        </section>
+        <section id="tab-sessions" style="display:none;">
+          <div class="panel"><div class="panel-header"><div><h2>Upcoming sessions for your learners</h2><p>Live classes from courses your learners are in.</p></div></div><div id="sessionList"><p class="muted">Loading...</p></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="/assets/app.js"></script>
+  <script>
+    const user = IFINSTA.requireAuth(['tutor', 'super_admin']);
+    if (!user) throw new Error('Auth required');
+    document.getElementById('userName').textContent = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email;
+    document.getElementById('userAvatar').textContent = IFINSTA.initials(user.first_name, user.last_name);
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); IFINSTA.logout(); });
+
+    const tabMeta = {
+      overview: ['Overview', 'Spot struggling learners early — and help first.'],
+      students: ['My learners', 'Assigned learners and their progress.'],
+      sessions: ['Live sessions', 'Classes you can join to support learners.']
+    };
+    function showTab(tab) {
+      Object.keys(tabMeta).forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? '' : 'none';
+        document.querySelector(`.side-nav a[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
+      });
+      document.getElementById('pageTitle').textContent = tabMeta[tab][0];
+      document.getElementById('pageSubtitle').textContent = tabMeta[tab][1];
+    }
+    document.querySelectorAll('.side-nav a[data-tab]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); showTab(a.dataset.tab); }));
+
+    function studentRow(s) {
+      const p = Math.round(Number(s.progress || 0));
+      const risk = p < 25;
+      return `
+        <div class="enroll-item">
+          <div class="avatar-sm">${IFINSTA.initials(s.first_name, s.last_name)}</div>
+          <div class="enroll-body">
+            <h3 style="font-size:.96rem;">${IFINSTA.esc(s.first_name)} ${IFINSTA.esc(s.last_name)} ${risk ? '<span class="badge badge-red" style="margin-left:6px;">At risk</span>' : ''}</h3>
+            <p class="meta">${IFINSTA.esc(s.email)}${s.course_title ? ' • ' + IFINSTA.esc(s.course_title) : ''}</p>
+            <div class="bar ${risk ? '' : 'green'}" style="margin-top:8px;"><span style="width:${Math.min(100, p)}%"></span></div>
+          </div>
+          <div class="enroll-side"><div class="pct">${p}%</div><div class="muted" style="font-size:.8rem;">${risk ? 'Follow up now' : 'On track'}</div></div>
+        </div>`;
+    }
+
+    async function joinClass(id) {
+      try {
+        const res = await IFINSTA.api('/api/live-classes/' + id + '/join', { method: 'POST' });
+        if (res.meeting_url) window.open(res.meeting_url, '_blank', 'noopener');
+        else IFINSTA.setMsg(document.getElementById('globalMsg'), 'This session has no meeting link yet.', 'error');
+      } catch (e) { IFINSTA.setMsg(document.getElementById('globalMsg'), e.message || 'Could not join.', 'error'); }
+    }
+
+    async function load() {
+      const msgEl = document.getElementById('globalMsg');
+      try {
+        const [dash, upcoming] = await Promise.all([
+          IFINSTA.api('/api/dashboard/tutor'),
+          IFINSTA.api('/api/live-classes/upcoming').catch(() => [])
+        ]);
+        const s = dash.stats || {};
+        document.getElementById('statStudents').textContent = s.students || 0;
+        document.getElementById('statRisk').textContent = s.at_risk || 0;
+        document.getElementById('statProgress').textContent = (s.avg_progress || 0) + '%';
+        document.getElementById('statSessions').textContent = s.sessions || 0;
+
+        const students = dash.students || [];
+        const sorted = [...students].sort((a, b) => Number(a.progress || 0) - Number(b.progress || 0));
+        document.getElementById('riskList').innerHTML = sorted.length
+          ? sorted.slice(0, 5).map(studentRow).join('')
+          : '<div class="empty-state"><h3>No learners assigned yet</h3><p>When learners are assigned to you, they will appear here sorted by who needs help most.</p></div>';
+        document.getElementById('studentList').innerHTML = sorted.length
+          ? sorted.map(studentRow).join('')
+          : '<div class="empty-state"><h3>No learners yet</h3><p>Assignments will appear here.</p></div>';
+
+        const sessions = (Array.isArray(upcoming) && upcoming.length ? upcoming : (dash.sessions || []));
+        document.getElementById('sessionList').innerHTML = sessions.length ? sessions.map(lc => `
+          <div class="enroll-item">
+            <div class="enroll-icon ic-gold">◉</div>
+            <div class="enroll-body">
+              <h3 style="font-size:.96rem;">${IFINSTA.esc(lc.title)}</h3>
+              <p class="meta">${IFINSTA.esc(lc.course_title || '')} • ${IFINSTA.fmtDateTime(lc.scheduled_at)}</p>
+              <div style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="joinClass(${lc.id})">Join session</button></div>
+            </div>
+          </div>`).join('') : '<div class="empty-state"><h3>No upcoming sessions</h3><p>Live classes for your learners will appear here.</p></div>';
+      } catch (e) {
+        IFINSTA.setMsg(msgEl, 'Could not load tutor dashboard. ' + (e.message || ''), 'error');
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

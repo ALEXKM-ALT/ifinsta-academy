@@ -1,0 +1,751 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your IFINSTA Academy learning dashboard.">
+  <title>My Learning — IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <div class="brand-mark">IF</div>
+        <span>IFINSTA Academy<small>Learn. Build. Grow.</small></span>
+      </a>
+      <div class="sidebar-label">Learning</div>
+      <ul class="side-nav">
+        <li><a href="#" class="active" data-tab="overview"><span class="nav-icon">⌂</span>Overview</a></li>
+        <li><a href="#" data-tab="learning"><span class="nav-icon">📚</span>My courses</a></li>
+        <li><a href="#" data-tab="certificates"><span class="nav-icon">🏅</span>Certificates</a></li>
+        <li><a href="#" data-tab="assessments"><span class="nav-icon">✎</span>Assessments</a></li>
+        <li><a href="#" data-tab="notifications"><span class="nav-icon">🔔</span>Notifications <span id="unreadBadge" class="badge badge-blue" style="display:none;">0</span></a></li>
+        <li><a href="/Courses/"><span class="nav-icon">🔎</span>Explore courses</a></li>
+      </ul>
+      <div class="sidebar-label">Account</div>
+      <ul class="side-nav">
+        <li><a href="/" ><span class="nav-icon">↗</span>Website home</a></li>
+        <li><a href="#" id="logoutBtn"><span class="nav-icon">⎋</span>Sign out</a></li>
+      </ul>
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">U</div>
+          <div class="meta">
+            <strong id="userName">Student</strong>
+            <span id="userRole">student</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview</h1>
+          <p id="pageSubtitle">Welcome back — keep building your skills.</p>
+        </div>
+        <div class="topbar-right">
+          <a class="btn btn-outline btn-sm" href="/Courses/">Browse courses</a>
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="globalMsg" class="form-msg" aria-live="polite"></div>
+
+        <!-- Overview -->
+        <section id="tab-overview">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="label">Enrolled courses</div>
+              <div class="value" id="statEnrolled">0</div>
+              <div class="note">Your active learning</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Completed courses</div>
+              <div class="value" id="statCompleted">0</div>
+              <div class="note">Finished learning paths</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Certificates earned</div>
+              <div class="value" id="statCerts">0</div>
+              <div class="note">Verifiable achievements</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Average progress</div>
+              <div class="value" id="statProgress">0%</div>
+              <div class="note">Across enrolled courses</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Continue learning</h2>
+                  <p>Pick up where you left off.</p>
+                </div>
+                <a class="link" href="#" onclick="showTab('learning');return false;">View all</a>
+              </div>
+              <div id="overviewCourses"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Next steps</h2>
+                  <p>Build momentum with small actions.</p>
+                </div>
+              </div>
+              <div id="nextSteps">
+                <div class="enroll-item" style="padding-top:0;">
+                  <div class="enroll-icon ic-blue">🔎</div>
+                  <div class="enroll-body">
+                    <h3>Explore a new skill</h3>
+                    <p class="meta">Browse practical courses and enroll in one that fits your goal.</p>
+                    <a class="btn btn-soft btn-sm" href="/Courses/">Explore courses</a>
+                  </div>
+                </div>
+                <div class="enroll-item">
+                  <div class="enroll-icon ic-teal">📈</div>
+                  <div class="enroll-body">
+                    <h3>Track your progress</h3>
+                    <p class="meta">Update your course progress as you complete lessons and practice.</p>
+                  </div>
+                </div>
+                <div class="enroll-item" style="border-bottom:0;padding-bottom:0;">
+                  <div class="enroll-icon ic-gold">🏅</div>
+                  <div class="enroll-body">
+                    <h3>Earn a certificate</h3>
+                    <p class="meta">Complete a course and claim your verifiable IFINSTA certificate.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- My courses -->
+        <section id="tab-learning" style="display:none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>My courses</h2>
+                <p>Manage your enrolled courses, update progress, and claim certificates.</p>
+              </div>
+              <a class="btn btn-primary btn-sm" href="/Courses/">Enroll in a course</a>
+            </div>
+            <div id="learningList"></div>
+          </div>
+        </section>
+
+        <!-- Certificates -->
+        <section id="tab-certificates" style="display:none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>My certificates</h2>
+                <p>Your earned credentials. Each certificate has a verification record.</p>
+              </div>
+            </div>
+            <div id="certList"></div>
+          </div>
+        </section>
+
+        <!-- Assessments -->
+        <section id="tab-assessments" style="display:none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Assessments</h2>
+                <p>Quizzes for your enrolled courses. Pass mark 70% — your best score counts.</p>
+              </div>
+            </div>
+            <div id="assessmentList"><p class="muted">Loading assessments...</p></div>
+            <div id="quizArea" style="margin-top:8px;"></div>
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section id="tab-notifications" style="display:none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Notifications</h2>
+                <p>Payments, certificates, grades and support updates.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark all read</button>
+            </div>
+            <div class="notification-list" id="notificationList"><p class="muted">Loading notifications...</p></div>
+          </div>
+        </section>
+
+        <!-- Learn -->
+        <section id="tab-learn" style="display:none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Lesson workspace</h2>
+                <p id="learnCourseTitle">Select a course to view lessons and mark them complete.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="showTab('learning')">Back to my courses</button>
+            </div>
+            <div id="learnWorkspace"><div class="empty-state"><h3>No course selected</h3><p>Open a course from My courses to see lessons and track evidence-based progress.</p></div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Certificate modal -->
+  <div class="modal" id="certModal" aria-hidden="true">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-head">
+        <div>
+          <h2>Certificate</h2>
+          <p>IFINSTA Academy verifiable credential</p>
+        </div>
+        <button class="close-btn" id="closeCertModal" aria-label="Close">✕</button>
+      </div>
+      <div id="certModalBody"></div>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    const user = IFINSTA.requireAuth();
+    if (!user) throw new Error('Auth required');
+    document.getElementById('userName').textContent = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email;
+    document.getElementById('userRole').textContent = (user.role || 'student').replace('_', ' ');
+    document.getElementById('userAvatar').textContent = IFINSTA.initials(user.first_name, user.last_name);
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); IFINSTA.logout(); });
+
+    let enrollments = [];
+    let certificates = [];
+    let assessments = [];
+    let notifications = [];
+    let myPayments = [];
+
+    const tabMeta = {
+      overview: { title: 'Overview', sub: `Welcome back, ${user.first_name || 'learner'} — keep building your skills.` },
+      learning: { title: 'My courses', sub: 'Manage your enrolled courses and keep moving forward.' },
+      certificates: { title: 'Certificates', sub: 'Your earned credentials and verification records.' },
+      assessments: { title: 'Assessments', sub: 'Prove what you know with quizzes for your courses.' },
+      notifications: { title: 'Notifications', sub: 'Payments, certificates, grades and support updates.' },
+      learn: { title: 'Learn', sub: 'Complete lessons to build real skill and track your progress.' }
+    };
+
+    function showTab(tab) {
+      ['overview','learning','certificates','assessments','notifications','learn'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? '' : 'none';
+        document.querySelector(`.side-nav a[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
+      });
+      document.getElementById('pageTitle').textContent = tabMeta[tab].title;
+      document.getElementById('pageSubtitle').textContent = tabMeta[tab].sub;
+      if (tab === 'learning') renderLearning();
+      if (tab === 'certificates') renderCertificates();
+      if (tab === 'overview') renderOverview();
+      if (tab === 'assessments') renderAssessments();
+      if (tab === 'notifications') renderNotifications();
+    }
+
+    document.querySelectorAll('.side-nav a[data-tab]').forEach(a => {
+      a.addEventListener('click', (e) => { e.preventDefault(); showTab(a.dataset.tab); });
+    });
+
+    // Deep-link tab
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (requestedTab && tabMeta[requestedTab]) {
+      // will show after load
+    }
+
+    async function loadData() {
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      try {
+        const [enr, certs, dash, notifs, pays] = await Promise.all([
+          IFINSTA.api('/api/enrollments/me'),
+          IFINSTA.api('/api/certificates/me'),
+          IFINSTA.api('/api/dashboard/student').catch(() => ({ assessments: [] })),
+          IFINSTA.api('/api/notifications').catch(() => []),
+          IFINSTA.api('/api/payments/me').catch(() => [])
+        ]);
+        enrollments = Array.isArray(enr) ? enr : [];
+        certificates = Array.isArray(certs) ? certs : [];
+        assessments = Array.isArray(dash.assessments) ? dash.assessments : [];
+        notifications = Array.isArray(notifs) ? notifs : [];
+        myPayments = Array.isArray(pays) ? pays : [];
+        updateStats();
+        renderOverview();
+        renderLearning();
+        renderCertificates();
+        renderAssessments();
+        renderNotifications();
+        updateUnreadBadge();
+        if (requestedTab && tabMeta[requestedTab]) showTab(requestedTab);
+      } catch (e) {
+        IFINSTA.setMsg(msg, 'Could not load your dashboard. Please refresh the page. ' + (e.message || ''), 'error');
+      }
+    }
+
+    function updateStats() {
+      const completed = enrollments.filter(e => Number(e.progress) >= 100 || e.completed).length;
+      const avg = enrollments.length ? Math.round(enrollments.reduce((s, e) => s + Number(e.progress || 0), 0) / enrollments.length) : 0;
+      document.getElementById('statEnrolled').textContent = enrollments.length;
+      document.getElementById('statCompleted').textContent = completed;
+      document.getElementById('statCerts').textContent = certificates.length;
+      document.getElementById('statProgress').textContent = avg + '%';
+    }
+
+    function hasCertificate(courseId) {
+      return certificates.find(c => String(c.course_id) === String(courseId));
+    }
+
+    function renderOverview() {
+      const wrap = document.getElementById('overviewCourses');
+      if (!enrollments.length) {
+        wrap.innerHTML = `
+          <div class="empty-state">
+            <h3>No courses yet</h3>
+            <p>You haven't enrolled in any courses. Start by exploring the catalogue.</p>
+            <div style="margin-top:16px;"><a class="btn btn-primary btn-sm" href="/Courses/">Explore courses</a></div>
+          </div>`;
+        return;
+      }
+      const top = enrollments.slice(0, 3);
+      wrap.innerHTML = top.map(e => courseRow(e, true)).join('');
+    }
+
+    function courseRow(e, compact) {
+      const progress = Math.max(0, Math.min(100, Number(e.progress || 0)));
+      const completed = progress >= 100 || e.completed;
+      const cert = hasCertificate(e.course_id);
+      const icon = IFINSTA.iconFor(e.course_title);
+      const cat = IFINSTA.categoryFromTitle(e.course_title);
+      const action = completed
+        ? (cert
+            ? `<button class="btn btn-outline btn-sm" onclick="viewCertificate(${cert.id})">View certificate</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="claimCertificate(${e.course_id}, this)">Claim certificate</button>`)
+        : `<button class="btn btn-soft btn-sm" onclick="advanceProgress(${e.id}, ${progress})">Update progress</button>`;
+      return `
+        <div class="enroll-item">
+          <div class="enroll-icon ${IFINSTA.thumbClass(e.course_title).replace('thumb-','ic-') === 'ic-tech' ? 'ic-blue' : IFINSTA.thumbClass(e.course_title).replace('thumb-','ic-') === 'ic-business' ? 'ic-teal' : 'ic-gold'}">${icon}</div>
+          <div class="enroll-body">
+            <h3>${IFINSTA.esc(e.course_title)}</h3>
+            <p class="meta">${IFINSTA.esc(cat)} • ${IFINSTA.esc(IFINSTA.levelLabel(e.level))} • ${completed ? '<span style="color:#168a64;font-weight:700;">Completed</span>' : 'In progress'}</p>
+            <div class="bar ${completed ? 'green' : ''}"><span style="width:${progress}%"></span></div>
+          </div>
+          <div class="enroll-side">
+            <div class="pct">${progress}%</div>
+            ${action}
+          </div>
+        </div>`;
+    }
+
+    function renderLearning() {
+      const wrap = document.getElementById('learningList');
+      if (!enrollments.length) {
+        wrap.innerHTML = `
+          <div class="empty-state">
+            <h3>You haven't enrolled in any courses yet</h3>
+            <p>Browse the catalogue and start learning a skill that matters to you.</p>
+            <div style="margin-top:16px;"><a class="btn btn-primary btn-sm" href="/Courses/">Browse courses</a></div>
+          </div>`;
+        return;
+      }
+      wrap.innerHTML = enrollments.map(e => {
+        const progress = Math.max(0, Math.min(100, Number(e.progress || 0)));
+        const completed = progress >= 100 || e.completed;
+        const cert = hasCertificate(e.course_id);
+        return `
+          <div class="enroll-item">
+            <div class="enroll-icon ic-blue">${IFINSTA.iconFor(e.course_title)}</div>
+            <div class="enroll-body">
+              <h3><a href="/Courses/course.html?id=${encodeURIComponent(e.course_id)}" style="color:inherit;">${IFINSTA.esc(e.course_title)}</a></h3>
+              <p class="meta">${IFINSTA.esc(IFINSTA.levelLabel(e.level))} • Enrolled ${IFINSTA.esc(IFINSTA.fmtDate(e.enrolled_at))} • ${completed ? '<span style="color:#168a64;font-weight:700;">Completed</span>' : 'In progress'}</p>
+              <div class="bar ${completed ? 'green' : ''}"><span style="width:${progress}%"></span></div>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                ${e.payment_status === 'pending' ? `
+                  <span class="badge badge-red">Payment pending — course locked</span>
+                  <button class="btn btn-primary btn-sm" onclick="payNow(${e.course_id}, this)">Complete payment</button>
+                ` : !completed ? `
+                  <label style="font-size:0.84rem;color:var(--muted);font-weight:600;">Progress:</label>
+                  <select class="select" style="min-height:38px;padding:8px 12px;width:auto;" onchange="setProgress(${e.id}, this.value)">
+                    ${[0,25,50,75,100].map(v => `<option value="${v}" ${Math.floor(progress/25)*25===v ? 'selected':''}>${v}%</option>`).join('')}
+                  </select>
+                  <button class="btn btn-soft btn-sm" onclick="openLearning(${e.id})">Open lessons</button>
+                  <button class="btn btn-outline btn-sm" onclick="setProgress(${e.id}, 100)">Mark complete</button>
+                ` : `
+                  ${cert
+                    ? `<button class="btn btn-outline btn-sm" onclick="viewCertificate(${cert.id})">View certificate</button>`
+                    : `<button class="btn btn-primary btn-sm" onclick="claimCertificate(${e.course_id}, this)">Claim certificate</button>`}
+                  <button class="btn btn-soft btn-sm" onclick="openLearning(${e.id})">Review lessons</button>
+                  <span class="badge badge-green">Course completed</span>
+                `}
+              </div>
+            </div>
+            <div class="enroll-side">
+              <div class="pct">${progress}%</div>
+              <div class="muted" style="font-size:0.82rem;">${completed ? 'Done' : 'Keep going'}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function setProgress(enrollmentId, value) {
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      try {
+        await IFINSTA.api(`/api/enrollments/${enrollmentId}/progress`, {
+          method: 'PUT',
+          body: JSON.stringify({ progress: Number(value) })
+        });
+        await loadData();
+        IFINSTA.setMsg(msg, Number(value) >= 100 ? 'Course marked as complete. You can now claim your certificate.' : 'Progress updated.', 'success');
+        showTab('learning');
+      } catch (e) {
+        IFINSTA.setMsg(msg, e.message || 'Could not update progress.', 'error');
+      }
+    }
+
+    function advanceProgress(enrollmentId, current) {
+      const next = Math.min(100, current + 25);
+      setProgress(enrollmentId, next);
+    }
+
+    async function claimCertificate(courseId, btn) {
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      if (btn) { btn.disabled = true; btn.textContent = 'Issuing...'; }
+      try {
+        const cert = await IFINSTA.api('/api/certificates/claim', {
+          method: 'POST',
+          body: JSON.stringify({ course_id: courseId })
+        });
+        await loadData();
+        IFINSTA.setMsg(msg, 'Certificate issued successfully.', 'success');
+        showTab('certificates');
+        if (cert && cert.id) viewCertificate(cert.id);
+      } catch (e) {
+        IFINSTA.setMsg(msg, e.message || 'Could not issue certificate.', 'error');
+        if (btn) { btn.disabled = false; btn.textContent = 'Claim certificate'; }
+      }
+    }
+
+    function renderCertificates() {
+      const wrap = document.getElementById('certList');
+      if (!certificates.length) {
+        wrap.innerHTML = `
+          <div class="empty-state">
+            <h3>No certificates yet</h3>
+            <p>Complete a course and claim your certificate to see it here.</p>
+            <div style="margin-top:16px;"><a class="btn btn-outline btn-sm" href="#" onclick="showTab('learning');return false;">Go to my courses</a></div>
+          </div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Certificate</th><th>Course</th><th>Issued</th><th>ID</th><th>Action</th></tr></thead>
+            <tbody>
+              ${certificates.map(c => `
+                <tr>
+                  <td><strong style="color:var(--navy);">${IFINSTA.esc(c.first_name || user.first_name)} ${IFINSTA.esc(c.last_name || user.last_name)}</strong></td>
+                  <td>${IFINSTA.esc(c.course_title)}</td>
+                  <td>${IFINSTA.esc(IFINSTA.fmtDate(c.issued_at))}</td>
+                  <td><span class="badge badge-blue">${IFINSTA.esc(c.certificate_number || 'IFINSTA-' + c.id)}</span></td>
+                  <td><button class="btn btn-soft btn-sm" onclick="viewCertificate(${c.id})">View</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function openLearning(enrollmentId) {
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      showTab('learn');
+      const wrap = document.getElementById('learnWorkspace');
+      wrap.innerHTML = '<p class="muted">Loading lessons...</p>';
+      try {
+        const data = await IFINSTA.api('/api/learning/enrollment/' + encodeURIComponent(enrollmentId));
+        const enrollment = data.enrollment;
+        const modules = data.modules || [];
+        document.getElementById('learnCourseTitle').textContent = enrollment.course_title + ' — ' + (data.completed_lessons || 0) + '/' + (data.total_lessons || 0) + ' lessons complete';
+        if (!modules.length) {
+          wrap.innerHTML = '<div class="empty-state"><h3>No lessons published yet</h3><p>This course does not have lessons yet. Check back soon.</p></div>';
+          return;
+        }
+        wrap.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px;">
+            <div>
+              <div style="font-weight:800;color:var(--navy);font-size:1.1rem;">${IFINSTA.esc(enrollment.course_title)}</div>
+              <div class="muted" style="margin-top:4px;">Progress: ${Number(enrollment.progress || 0)}% · ${data.completed_lessons || 0}/${data.total_lessons || 0} lessons completed</div>
+            </div>
+            <div style="min-width:220px;flex:1;max-width:320px;">
+              <div class="bar ${Number(enrollment.progress)>=100 ? 'green':''}"><span style="width:${Math.max(0,Math.min(100,Number(enrollment.progress||0)))}%"></span></div>
+            </div>
+          </div>
+          ${modules.map((m, idx) => `
+            <div style="padding:16px 0;border-bottom:1px solid #edf1f7;">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                <div>
+                  <div style="font-size:0.78rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Module ${idx + 1}</div>
+                  <h3 style="color:var(--navy);font-size:1.02rem;">${IFINSTA.esc(m.title)}</h3>
+                  ${m.description ? `<p class="muted" style="margin-top:6px;font-size:0.9rem;">${IFINSTA.esc(m.description)}</p>` : ''}
+                </div>
+                <span class="badge badge-gray">${(m.lessons||[]).length} lesson${(m.lessons||[]).length===1?'':'s'}</span>
+              </div>
+              <div style="margin-top:12px;display:grid;gap:10px;">
+                ${(m.lessons||[]).map(l => {
+                  const done = Number(l.completed) === 1;
+                  return `
+                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid #e7edf6;border-radius:12px;background:${done ? '#f4fbf8' : '#fff'};">
+                      <div>
+                        <div style="font-weight:700;color:var(--navy);">${IFINSTA.esc(l.title)}</div>
+                        <div class="muted" style="font-size:0.86rem;margin-top:4px;">${IFINSTA.esc(l.content || 'Lesson content will appear here.')}${l.duration_minutes ? ` · ${l.duration_minutes} min` : ''}</div>
+                        ${l.video_url ? `<div style="margin-top:6px;"><a class="link" href="${IFINSTA.esc(l.video_url)}" target="_blank" rel="noopener">Open lesson resource</a></div>` : ''}
+                      </div>
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                        <span class="badge ${done ? 'badge-green':'badge-gray'}">${done ? 'Completed' : 'Not done'}</span>
+                        <button class="btn ${done ? 'btn-outline':'btn-soft'} btn-sm" onclick="toggleLesson(${l.id}, ${enrollmentId}, ${done ? 'false':'true'})">${done ? 'Mark not done' : 'Mark complete'}</button>
+                      </div>
+                    </div>`;
+                }).join('') || '<p class="muted">No lessons in this module yet.</p>'}
+              </div>
+            </div>
+          `).join('')}
+          <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="showTab('learning')">Back to my courses</button>
+            <a class="btn btn-soft btn-sm" href="/Courses/course.html?id=${encodeURIComponent(enrollment.course_id)}">View course page</a>
+          </div>`;
+      } catch (e) {
+        wrap.innerHTML = `<div class="form-msg error" style="display:block;">Could not load lessons. ${IFINSTA.esc(e.message || '')}</div>`;
+      }
+    }
+
+    async function toggleLesson(lessonId, enrollmentId, completed) {
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      try {
+        await IFINSTA.api('/api/learning/lessons/' + encodeURIComponent(lessonId) + '/progress', {
+          method: 'POST',
+          body: JSON.stringify({ enrollment_id: enrollmentId, completed: !!completed })
+        });
+        await loadData();
+        await openLearning(enrollmentId);
+        IFINSTA.setMsg(msg, completed ? 'Lesson marked as complete.' : 'Lesson marked as not done.', 'success');
+      } catch (e) {
+        IFINSTA.setMsg(msg, e.message || 'Could not update lesson progress.', 'error');
+      }
+    }
+
+    async function viewCertificate(id) {
+      const modal = document.getElementById('certModal');
+      const body = document.getElementById('certModalBody');
+      body.innerHTML = '<p class="muted">Loading certificate...</p>';
+      modal.classList.add('show');
+      try {
+        const c = await IFINSTA.api('/api/certificates/verify/' + encodeURIComponent(id));
+        const certNo = c.certificate_number || ('IFINSTA-' + c.id);
+        const verifyUrl = window.location.origin + '/verify/?id=' + encodeURIComponent(c.id);
+        body.innerHTML = `
+          <div style="border:1px solid #dbe5f3;border-radius:20px;padding:32px;background:linear-gradient(180deg,#fbfdff 0%,#f3f8ff 100%);">
+            <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:24px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                  <div class="brand-mark">IF</div>
+                  <div>
+                    <div style="font-weight:800;color:var(--navy);font-size:1.1rem;">IFINSTA Academy</div>
+                    <div style="font-size:0.74rem;color:var(--muted);font-weight:700;letter-spacing:.1em;text-transform:uppercase;">Learn. Build. Grow.</div>
+                  </div>
+                </div>
+                <div class="eyebrow" style="margin-bottom:0;">Certificate of Completion</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge badge-green">Verified</span>
+                <div style="margin-top:10px;font-size:0.84rem;color:var(--muted);">Certificate ID</div>
+                <div style="font-weight:800;color:var(--navy);">${IFINSTA.esc(certNo)}</div>
+              </div>
+            </div>
+
+            <p style="color:var(--muted);margin-bottom:8px;">This is to certify that</p>
+            <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);color:var(--navy);line-height:1.1;margin-bottom:18px;">${IFINSTA.esc(c.first_name)} ${IFINSTA.esc(c.last_name)}</h2>
+            <p style="color:var(--muted);margin-bottom:8px;">has successfully completed the course</p>
+            <h3 style="font-size:1.4rem;color:var(--blue);margin-bottom:24px;">${IFINSTA.esc(c.course_title)}</h3>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;padding:18px 0;border-top:1px solid #dbe5f3;border-bottom:1px solid #dbe5f3;margin-bottom:20px;">
+              <div><div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Issue date</div><div style="font-weight:700;color:var(--navy);margin-top:4px;">${IFINSTA.esc(IFINSTA.fmtDate(c.issued_at))}</div></div>
+              <div><div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Issuer</div><div style="font-weight:700;color:var(--navy);margin-top:4px;">IFINSTA Academy</div></div>
+              <div><div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Status</div><div style="font-weight:700;color:#168a64;margin-top:4px;">Valid</div></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+              <div>
+                <div style="font-size:0.84rem;color:var(--muted);margin-bottom:6px;">Verification link</div>
+                <a class="link" href="${verifyUrl}" target="_blank" rel="noopener">${IFINSTA.esc(verifyUrl)}</a>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+                <a class="btn btn-primary btn-sm" href="/verify/?id=${encodeURIComponent(c.id)}" target="_blank">Open verification page</a>
+              </div>
+            </div>
+          </div>`;
+      } catch (e) {
+        body.innerHTML = `<div class="form-msg error" style="display:block;">Could not load certificate details.</div>`;
+      }
+    }
+
+    function pendingPaymentFor(courseId) {
+      return myPayments.find(p => String(p.course_id) === String(courseId) && p.status === 'pending');
+    }
+
+    async function payNow(courseId, btn) {
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      const payment = pendingPaymentFor(courseId);
+      if (!payment) { IFINSTA.setMsg(msg, 'No pending payment found for this course. Refresh and try again.', 'error'); return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Processing...'; }
+      try {
+        await IFINSTA.api('/api/payments/' + payment.id + '/pay', { method: 'POST' });
+        await loadData();
+        IFINSTA.setMsg(msg, 'Payment complete — your course is unlocked.', 'success');
+      } catch (e) {
+        IFINSTA.setMsg(msg, e.message || 'Payment failed.', 'error');
+        if (btn) { btn.disabled = false; btn.textContent = 'Complete payment'; }
+      }
+    }
+
+    function updateUnreadBadge() {
+      const unread = notifications.filter(n => Number(n.read) === 0).length;
+      const badge = document.getElementById('unreadBadge');
+      badge.style.display = unread ? '' : 'none';
+      badge.textContent = unread;
+    }
+
+    function renderNotifications() {
+      const wrap = document.getElementById('notificationList');
+      if (!wrap) return;
+      if (!notifications.length) {
+        wrap.innerHTML = '<div class="empty-state"><h3>No notifications yet</h3><p>Enrolments, payments, grades and certificates will appear here.</p></div>';
+        return;
+      }
+      wrap.innerHTML = notifications.map(n => `
+        <div class="notification-item ${Number(n.read) === 1 ? 'read' : ''}">
+          <span class="notification-dot"></span>
+          <div style="flex:1;">
+            <strong>${IFINSTA.esc(n.title || 'Notification')}</strong>
+            <p>${IFINSTA.esc(n.body || '')}</p>
+            <time>${IFINSTA.esc(IFINSTA.timeAgo(n.created_at))}</time>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-start;">
+            ${n.link ? `<a class="btn btn-ghost btn-sm" href="${IFINSTA.esc(n.link)}">Open</a>` : ''}
+            ${Number(n.read) !== 1 ? `<button class="btn btn-outline btn-sm" onclick="markRead(${n.id})">Mark read</button>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    async function markRead(id) {
+      try { await IFINSTA.api('/api/notifications/' + id + '/read', { method: 'PUT' }); } catch (e) { /* ignore */ }
+      notifications = notifications.map(n => String(n.id) === String(id) ? { ...n, read: 1 } : n);
+      renderNotifications(); updateUnreadBadge();
+    }
+
+    async function markAllRead() {
+      try { await IFINSTA.api('/api/notifications/read-all', { method: 'PUT' }); } catch (e) { /* ignore */ }
+      notifications = notifications.map(n => ({ ...n, read: 1 }));
+      renderNotifications(); updateUnreadBadge();
+    }
+
+    function renderAssessments() {
+      const wrap = document.getElementById('assessmentList');
+      if (!wrap) return;
+      if (!assessments.length) {
+        wrap.innerHTML = '<div class="empty-state"><h3>No assessments yet</h3><p>Quizzes appear for courses you are enrolled in. Enrol in a course to get started.</p><div style="margin-top:14px;"><a class="btn btn-primary btn-sm" href="/Courses/">Browse courses</a></div></div>';
+        return;
+      }
+      wrap.innerHTML = assessments.map(a => {
+        const passed = a.best_score !== null && a.best_score !== undefined && Number(a.best_score) >= Number(a.pass_score || 70);
+        const left = Math.max(0, Number(a.max_attempts || 3) - Number(a.attempts || 0));
+        return `
+          <div class="enroll-item" style="align-items:center;">
+            <div class="enroll-icon ic-teal">✎</div>
+            <div class="enroll-body">
+              <h3>${IFINSTA.esc(a.title)}</h3>
+              <p class="meta">${IFINSTA.esc(a.course_title || '')} • Pass ${a.pass_score || 70}% • ${a.attempts || 0}/${a.max_attempts || 3} attempts used</p>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge ${passed ? 'badge-green' : 'badge-gray'}">${a.best_score === null || a.best_score === undefined ? 'Not taken' : 'Best: ' + Number(a.best_score).toFixed(0) + '%'}</span>
+                ${left > 0 ? `<button class="btn btn-primary btn-sm" onclick="takeQuiz(${a.id})">${a.attempts ? 'Retake quiz' : 'Take quiz'}</button>` : '<span class="badge badge-red">No attempts left</span>'}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function takeQuiz(assessmentId) {
+      const area = document.getElementById('quizArea');
+      const msg = document.getElementById('globalMsg');
+      IFINSTA.clearMsg(msg);
+      area.innerHTML = '<p class="muted">Loading quiz...</p>';
+      area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try {
+        const quiz = await IFINSTA.api('/api/assessments/' + assessmentId + '/take');
+        const qs = quiz.questions || [];
+        area.innerHTML = `
+          <div class="divider"></div>
+          <h3 style="color:var(--navy);font-size:1.15rem;">${IFINSTA.esc(quiz.title)}</h3>
+          ${quiz.instructions ? `<p class="muted" style="margin:6px 0 14px;">${IFINSTA.esc(quiz.instructions)}</p>` : ''}
+          <p class="muted" style="font-size:.88rem;margin-bottom:14px;">${qs.length} questions · Pass ${quiz.pass_score || 70}% · Attempt ${(quiz.attempts || 0) + 1} of ${quiz.max_attempts || 3}</p>
+          <form id="quizForm">
+            ${qs.map((q, i) => {
+              const opts = IFINSTA.parseList(q.options);
+              const control = opts.length
+                ? opts.map(o => `<label class="quiz-option"><input type="radio" name="q_${q.id}" value="${IFINSTA.esc(o)}"><span>${IFINSTA.esc(o)}</span></label>`).join('')
+                : `<input class="input" name="q_${q.id}" placeholder="Type your answer" autocomplete="off">`;
+              return `<div class="quiz-question"><h4>${i + 1}. ${IFINSTA.esc(q.question_text)}</h4>${control}</div>`;
+            }).join('')}
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="submit">Submit answers</button>
+              <button class="btn btn-outline" type="button" onclick="document.getElementById('quizArea').innerHTML=''">Cancel</button>
+            </div>
+          </form>
+          <div id="quizResult" style="margin-top:18px;"></div>`;
+        document.getElementById('quizForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const answers = {};
+          qs.forEach(q => {
+            const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+            const typed = document.querySelector(`input[name="q_${q.id}"]:not([type="radio"])`);
+            answers[q.id] = checked ? checked.value : (typed ? typed.value.trim() : '');
+          });
+          const resultBox = document.getElementById('quizResult');
+          resultBox.innerHTML = '<p class="muted">Grading...</p>';
+          try {
+            const r = await IFINSTA.api('/api/assessments/' + assessmentId + '/submit', {
+              method: 'POST',
+              body: JSON.stringify({ answers })
+            });
+            resultBox.innerHTML = `
+              <div class="quiz-result ${r.passed ? 'passed' : 'failed'}">
+                <span class="badge ${r.passed ? 'badge-green' : 'badge-red'}">${r.passed ? 'Passed' : 'Not passed yet'}</span>
+                <div class="score">${Number(r.score).toFixed(0)}%</div>
+                <p class="muted">${r.earned}/${r.possible} points · Pass mark ${r.pass_score}% · ${r.attempts_left} attempt${r.attempts_left === 1 ? '' : 's'} left</p>
+                <p style="margin-top:8px;">${r.passed ? 'Excellent — this assessment is complete.' : 'Review the course material and try again.'}</p>
+              </div>`;
+            const dash = await IFINSTA.api('/api/dashboard/student').catch(() => null);
+            if (dash && Array.isArray(dash.assessments)) { assessments = dash.assessments; renderAssessments(); }
+          } catch (err) {
+            resultBox.innerHTML = `<div class="form-msg error" style="display:block;">${IFINSTA.esc(err.message || 'Could not submit.')}</div>`;
+          }
+        });
+      } catch (e) {
+        area.innerHTML = `<div class="form-msg error" style="display:block;">${IFINSTA.esc(e.message || 'Could not load this quiz.')}</div>`;
+      }
+    }
+
+    document.getElementById('closeCertModal').addEventListener('click', () => document.getElementById('certModal').classList.remove('show'));
+    document.getElementById('certModal').addEventListener('click', (e) => { if (e.target.id === 'certModal') e.target.classList.remove('show'); });
+
+    loadData();
+  </script>
+</body>
+</html>

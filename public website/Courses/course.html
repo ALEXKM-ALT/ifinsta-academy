@@ -1,0 +1,472 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Course details, curriculum, instructor and enrolment - IFINSTA Academy.">
+  <title>Course - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <div class="brand-mark">IF</div>
+        <span>IFINSTA Academy<small>Learn. Build. Grow.</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a class="active" href="/Courses/">Courses</a></li>
+        <li><a href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li>
+        <li><a href="/Pricing/">Pricing</a></li>
+        <li><a href="/verify/">Verify</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="/login" id="navSignIn">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="/register" id="navCta">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span>/</span><a href="/Courses/">Courses</a><span>/</span><span id="crumbTitle">Course</span>
+        </nav>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <span class="badge badge-blue" id="courseCategory">Course</span>
+          <span class="badge badge-gray" id="courseLevel">Level</span>
+          <span class="badge badge-gray" id="courseLanguage">English</span>
+        </div>
+        <h1 id="courseTitle">Loading course...</h1>
+        <p id="courseSubtitle">Please wait while we load the course details.</p>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:14px;" id="courseMeta"></div>
+      </div>
+    </section>
+
+    <section class="container detail-layout" id="courseLayout">
+      <div class="detail-main">
+        <div class="detail-card">
+          <div class="tabs" role="tablist" aria-label="Course sections">
+            <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+            <button class="tab-btn" data-tab="curriculum" role="tab" aria-selected="false">Curriculum</button>
+            <button class="tab-btn" data-tab="instructor" role="tab" aria-selected="false">Instructor</button>
+            <button class="tab-btn" data-tab="reviews" role="tab" aria-selected="false">Reviews</button>
+            <button class="tab-btn" data-tab="faq" role="tab" aria-selected="false">FAQ</button>
+          </div>
+
+          <div id="tab-overview">
+            <h2>About this course</h2>
+            <p id="courseDescription" class="muted">Loading...</p>
+            <div id="outcomesWrap"></div>
+            <div id="requirementsWrap"></div>
+            <div class="callout" style="margin-top:18px;">
+              <strong>Certificate included.</strong> Complete the lessons and pass the course assessment to claim a verifiable IFINSTA certificate with a public credential ID.
+            </div>
+          </div>
+
+          <div id="tab-curriculum" style="display:none;">
+            <h2>Course curriculum</h2>
+            <p class="muted" id="curriculumSummary">Loading curriculum...</p>
+            <div id="curriculumWrap"></div>
+          </div>
+
+          <div id="tab-instructor" style="display:none;">
+            <h2>Your instructor</h2>
+            <div id="instructorWrap"></div>
+          </div>
+
+          <div id="tab-reviews" style="display:none;">
+            <h2>Learner reviews</h2>
+            <div id="reviewSummary" class="muted">Loading reviews...</div>
+            <div id="reviewList" style="margin-top:18px;"></div>
+            <div id="reviewFormWrap" style="margin-top:24px;"></div>
+          </div>
+
+          <div id="tab-faq" style="display:none;">
+            <h2>Course questions</h2>
+            <div class="faq-list" style="max-width:none;">
+              <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">How long do I have access?</button>
+                <div class="faq-answer"><p>Once enrolled, you keep access to the course materials and your certificate record. You can learn at your own pace.</p></div>
+              </div>
+              <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">How is the course assessed?</button>
+                <div class="faq-answer"><p>You complete lesson progress and a short quiz or assignment. A pass mark is shown before you start, and your best score counts.</p></div>
+              </div>
+              <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">What if I get stuck?</button>
+                <div class="faq-answer"><p>You can contact support from the Help Center, and live sessions are scheduled for many courses. Tutors also support learners in guided programs.</p></div>
+              </div>
+              <div class="faq-item">
+                <button class="faq-question" aria-expanded="false">Is the certificate recognized?</button>
+                <div class="faq-answer"><p>It is an IFINSTA Academy certificate of completion, publicly verifiable by credential ID. It demonstrates the skills and assessments completed in this course.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-card" id="relatedWrap" style="display:none;">
+          <h2>Related courses</h2>
+          <div class="grid-3" id="relatedGrid" style="gap:18px;"></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="side-card">
+          <div class="eyebrow" style="margin-bottom:10px;">Enrol in this course</div>
+          <div class="price" id="coursePrice">-</div>
+          <div class="price-note" id="priceNote">Full access to this course</div>
+          <div id="enrollMsg" class="form-msg" aria-live="polite"></div>
+          <button class="btn btn-primary btn-block btn-lg" id="enrollBtn" disabled>Loading...</button>
+          <div id="paymentBox" style="display:none;margin-top:12px;">
+            <button class="btn btn-soft btn-block" id="payNowBtn">Complete payment</button>
+            <p class="muted" style="font-size:.8rem;margin-top:8px;text-align:center;">Demo checkout - no real charge is made.</p>
+          </div>
+          <p style="margin-top:12px;font-size:0.84rem;color:var(--muted);text-align:center;" id="enrollHint">Free courses start immediately. Paid courses unlock after payment.</p>
+
+          <ul class="side-meta">
+            <li><span>Level</span><strong id="metaLevel">-</strong></li>
+            <li><span>Lessons</span><strong id="metaLessons">-</strong></li>
+            <li><span>Duration</span><strong id="metaDuration">-</strong></li>
+            <li><span>Format</span><strong>Self-paced</strong></li>
+            <li><span>Certificate</span><strong>Yes, on completion</strong></li>
+            <li><span>Access</span><strong>Lifetime</strong></li>
+          </ul>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+            <button class="btn btn-outline btn-sm" id="shareBtn" type="button">Share course</button>
+            <a class="btn btn-ghost btn-sm" href="/Help Center/">Need help?</a>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:0;">
+        <span>© 2026 IFINSTA Academy.</span>
+        <span><a href="/Courses/" style="color:#9fb3ce;">Browse more courses</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    IFINSTA.initNav();
+    IFINSTA.initFaq();
+
+    const params = new URLSearchParams(window.location.search);
+    const courseId = params.get('id');
+    const user = IFINSTA.getUser();
+    const msg = document.getElementById('enrollMsg');
+    const enrollBtn = document.getElementById('enrollBtn');
+    let currentCourse = null;
+    let myEnrollment = null;
+    let pendingPayment = null;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        });
+        ['overview','curriculum','instructor','reviews','faq'].forEach(t => {
+          document.getElementById('tab-' + t).style.display = t === btn.dataset.tab ? '' : 'none';
+        });
+      });
+    });
+
+    function setEnrollState(label, disabled, handler) {
+      enrollBtn.textContent = label;
+      enrollBtn.disabled = !!disabled;
+      enrollBtn.onclick = handler || null;
+    }
+
+    function renderCurriculum(course) {
+      const wrap = document.getElementById('curriculumWrap');
+      const modules = course.modules || [];
+      const summary = document.getElementById('curriculumSummary');
+      const totalLessons = modules.reduce((s, m) => s + (m.lessons ? m.lessons.length : 0), 0);
+      const totalMinutes = modules.reduce((s, m) => s + (m.lessons || []).reduce((x, l) => x + Number(l.duration_minutes || 0), 0), 0);
+      summary.textContent = `${modules.length} modules · ${totalLessons} lessons · about ${Math.round(totalMinutes / 60)} hours`;
+      if (!modules.length) {
+        wrap.innerHTML = '<p class="muted">Curriculum details will appear here as lessons are published. You can still enrol.</p>';
+        return;
+      }
+      wrap.innerHTML = modules.map((m, idx) => {
+        const lessons = m.lessons || [];
+        return `
+          <div style="padding:16px 0;border-bottom:1px solid #edf1f7;">
+            <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;">
+              <div>
+                <div style="font-size:0.78rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Module ${idx + 1}</div>
+                <h3 style="color:var(--navy);font-size:1.02rem;">${IFINSTA.esc(m.title)}</h3>
+                ${m.description ? `<p class="muted" style="margin-top:6px;font-size:0.9rem;">${IFINSTA.esc(m.description)}</p>` : ''}
+              </div>
+              <span class="badge badge-gray">${lessons.length} lesson${lessons.length === 1 ? '' : 's'}</span>
+            </div>
+            <ul class="module-list" style="margin-top:10px;">
+              ${lessons.map(l => `
+                <li>
+                  <span>${IFINSTA.esc(l.title)} ${Number(l.is_preview) === 1 ? '<span class="badge badge-green" style="margin-left:6px;">Preview</span>' : ''}</span>
+                  <span class="m-meta">${l.duration_minutes ? l.duration_minutes + ' min' : 'Lesson'}</span>
+                </li>`).join('')}
+            </ul>
+          </div>`;
+      }).join('');
+    }
+
+    function renderInstructor(course) {
+      const wrap = document.getElementById('instructorWrap');
+      const inst = course.instructor;
+      if (!inst) {
+        wrap.innerHTML = '<p class="muted">Instructor details will appear here soon.</p>';
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="instructor-card" style="box-shadow:none;border:1px solid var(--line);">
+          <div class="instructor-head">
+            <div class="avatar-sm" style="width:52px;height:52px;font-size:1rem;">${IFINSTA.initials(inst.first_name, inst.last_name)}</div>
+            <div>
+              <h3>${IFINSTA.esc(inst.first_name)} ${IFINSTA.esc(inst.last_name)}</h3>
+              <div class="headline">${IFINSTA.esc(inst.headline || 'IFINSTA Academy instructor')}</div>
+            </div>
+          </div>
+          <p>${IFINSTA.esc(inst.headline || 'Experienced practitioner and educator.')}</p>
+          <div class="instructor-stats">
+            <span><strong>${course.lesson_count || 0}</strong> lessons</span>
+            <span><strong>${IFINSTA.fmtNumber(course.enrollment_count || 0)}</strong> learners</span>
+            <span><strong>${Number(course.rating || 0).toFixed(1)}</strong> rating</span>
+          </div>
+        </div>`;
+    }
+
+    function renderReviews(course) {
+      const summary = document.getElementById('reviewSummary');
+      const list = document.getElementById('reviewList');
+      const reviews = course.reviews || [];
+      summary.innerHTML = `
+        <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+          <div style="font-size:2.6rem;font-weight:900;color:var(--navy);line-height:1;">${Number(course.rating || 0).toFixed(1)}</div>
+          <div>
+            ${IFINSTA.stars(course.rating, course.review_count)}
+            <div class="muted" style="font-size:.86rem;margin-top:4px;">${IFINSTA.fmtNumber(course.review_count || 0)} learner review${Number(course.review_count) === 1 ? '' : 's'}</div>
+          </div>
+        </div>`;
+      list.innerHTML = reviews.length ? reviews.map(r => `
+        <div style="padding:16px 0;border-bottom:1px solid #edf1f7;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div class="avatar-sm">${IFINSTA.initials(r.first_name, r.last_name)}</div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <strong style="color:var(--navy);">${IFINSTA.esc(r.first_name)} ${IFINSTA.esc(r.last_name)}</strong>
+                <span class="stars">${'★'.repeat(Number(r.rating || 0))}${'☆'.repeat(5 - Number(r.rating || 0))}</span>
+              </div>
+              <p class="muted" style="margin-top:6px;">${IFINSTA.esc(r.comment || 'Rated this course.')}</p>
+              <div class="muted" style="font-size:.78rem;margin-top:6px;">${IFINSTA.fmtDate(r.created_at)}</div>
+            </div>
+          </div>
+        </div>`).join('') : '<p class="muted">No reviews yet. Be the first to share your experience.</p>';
+
+      const formWrap = document.getElementById('reviewFormWrap');
+      if (!user) {
+        formWrap.innerHTML = '<div class="callout"><a class="link" href="/login?next=' + encodeURIComponent(window.location.pathname + window.location.search) + '">Sign in</a> to leave a review.</div>';
+      } else if (myEnrollment) {
+        formWrap.innerHTML = `
+          <h3 style="color:var(--navy);font-size:1rem;margin-bottom:10px;">Leave a review</h3>
+          <form id="reviewForm">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="reviewRating">Rating</label>
+                <select id="reviewRating">
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Very good</option>
+                  <option value="3">3 - Good</option>
+                  <option value="2">2 - Fair</option>
+                  <option value="1">1 - Poor</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reviewComment">Your experience</label>
+              <textarea id="reviewComment" placeholder="What did you learn? What stood out?" maxlength="600"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Submit review</button>
+          </form>`;
+        document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await IFINSTA.api(`/api/courses/${course.id}/reviews`, {
+              method: 'POST',
+              body: JSON.stringify({
+                rating: Number(document.getElementById('reviewRating').value),
+                comment: document.getElementById('reviewComment').value.trim()
+              })
+            });
+            IFINSTA.toast('Thanks - your review has been posted.', 'success');
+            setTimeout(() => window.location.reload(), 700);
+          } catch (err) {
+            IFINSTA.toast(err.message || 'Could not submit review.', 'error');
+          }
+        });
+      } else {
+        formWrap.innerHTML = '<div class="callout">Enrol in this course to leave a review.</div>';
+      }
+    }
+
+    async function loadMyState(course) {
+      if (!user || !IFINSTA.getToken()) return;
+      try {
+        const enrollments = await IFINSTA.api('/api/enrollments/me');
+        myEnrollment = (enrollments || []).find(e => String(e.course_id) === String(course.id)) || null;
+        if (myEnrollment && myEnrollment.payment_status === 'pending') {
+          const payments = await IFINSTA.api('/api/payments/me');
+          pendingPayment = (payments || []).find(p => String(p.course_id) === String(course.id) && p.status === 'pending') || null;
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    function refreshEnrollUI(course) {
+      const isFree = Number(course.price) === 0 || Number(course.is_free) === 1;
+      document.getElementById('coursePrice').innerHTML = isFree ? 'Free' : `KES ${Number(course.price).toLocaleString()}`;
+      document.getElementById('priceNote').textContent = isFree ? 'Start learning at no cost' : 'One-time course access fee';
+      document.getElementById('metaLevel').textContent = IFINSTA.levelLabel(course.level);
+      document.getElementById('metaLessons').textContent = course.lesson_count ? `${course.lesson_count} lessons` : 'Self-paced';
+      document.getElementById('metaDuration').textContent = course.duration_weeks ? `${course.duration_weeks} weeks` : 'Flexible';
+
+      const paymentBox = document.getElementById('paymentBox');
+      paymentBox.style.display = 'none';
+
+      if (myEnrollment && myEnrollment.payment_status === 'pending') {
+        setEnrollState('Payment pending', true);
+        document.getElementById('enrollHint').textContent = 'Complete payment to unlock the course.';
+        if (pendingPayment) paymentBox.style.display = 'block';
+        return;
+      }
+      if (myEnrollment) {
+        setEnrollState('Go to my learning', false, () => {
+          window.location.href = IFINSTA.dashboardPath(user.role) + '?tab=learning';
+        });
+        document.getElementById('enrollHint').textContent = 'You are already enrolled in this course.';
+        return;
+      }
+      setEnrollState(isFree ? 'Enrol for free' : 'Enrol now', false);
+      document.getElementById('enrollHint').textContent = isFree
+        ? 'Free courses start immediately.'
+        : 'Enrol now, then complete payment to unlock the course.';
+    }
+
+    async function loadCourse() {
+      if (!courseId) {
+        document.getElementById('courseTitle').textContent = 'Course not found';
+        document.getElementById('courseSubtitle').textContent = 'The course link is missing or invalid.';
+        setEnrollState('Browse courses', false, () => window.location.href = '/Courses/');
+        return;
+      }
+      try {
+        const course = await IFINSTA.api('/api/courses/' + encodeURIComponent(courseId));
+        currentCourse = course;
+        const cat = course.category || IFINSTA.categoryFromTitle(course.title);
+        document.title = `${course.title} - IFINSTA Academy`;
+        document.getElementById('crumbTitle').textContent = course.title;
+        document.getElementById('courseCategory').textContent = cat;
+        document.getElementById('courseLevel').textContent = IFINSTA.levelLabel(course.level);
+        document.getElementById('courseLanguage').textContent = course.language || 'English';
+        document.getElementById('courseTitle').textContent = course.title;
+        document.getElementById('courseSubtitle').textContent = course.program_name ? `Part of ${course.program_name}` : 'A practical IFINSTA Academy course built for real-world skills.';
+        document.getElementById('courseDescription').textContent = course.description || 'This course is designed to help you build practical, usable skills through structured lessons and guided practice.';
+
+        document.getElementById('courseMeta').innerHTML = `
+          ${IFINSTA.stars(course.rating, course.review_count)}
+          <span class="muted" style="font-size:.88rem;">${IFINSTA.fmtNumber(course.enrollment_count || 0)} learners</span>
+          <span class="muted" style="font-size:.88rem;">${course.lesson_count || 0} lessons</span>
+          <span class="muted" style="font-size:.88rem;">${course.duration_weeks ? course.duration_weeks + ' weeks' : 'Self-paced'}</span>`;
+
+        const outcomes = IFINSTA.parseList(course.outcomes);
+        document.getElementById('outcomesWrap').innerHTML = outcomes.length ? `
+          <h3 style="color:var(--navy);font-size:1.05rem;margin:20px 0 10px;">What you'll be able to do</h3>
+          <ul class="check-list">${outcomes.map(o => `<li>${IFINSTA.esc(o)}</li>`).join('')}</ul>` : '';
+
+        const requirements = IFINSTA.parseList(course.requirements);
+        document.getElementById('requirementsWrap').innerHTML = requirements.length ? `
+          <h3 style="color:var(--navy);font-size:1.05rem;margin:20px 0 10px;">Requirements</h3>
+          <ul class="check-list">${requirements.map(o => `<li>${IFINSTA.esc(o)}</li>`).join('')}</ul>` : '';
+
+        renderCurriculum(course);
+        renderInstructor(course);
+
+        await loadMyState(course);
+        renderReviews(course);
+        refreshEnrollUI(course);
+
+        if (course.related && course.related.length) {
+          document.getElementById('relatedWrap').style.display = '';
+          document.getElementById('relatedGrid').innerHTML = course.related.map(c => IFINSTA.courseCard(c)).join('');
+        }
+      } catch (e) {
+        document.getElementById('courseTitle').textContent = 'Course unavailable';
+        document.getElementById('courseSubtitle').textContent = 'We could not load this course. It may have been removed or the server is unavailable.';
+        setEnrollState('Back to courses', false, () => window.location.href = '/Courses/');
+      }
+    }
+
+    enrollBtn.addEventListener('click', async () => {
+      IFINSTA.clearMsg(msg);
+      if (!currentCourse) return;
+      const activeUser = IFINSTA.getUser();
+      if (!activeUser || !IFINSTA.getToken()) {
+        window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname + window.location.search);
+        return;
+      }
+      setEnrollState('Enrolling...', true);
+      try {
+        const data = await IFINSTA.api('/api/enrollments', {
+          method: 'POST',
+          body: JSON.stringify({ course_id: currentCourse.id })
+        });
+        if (data.payment_required) {
+          myEnrollment = { id: data.id, payment_status: 'pending', course_id: currentCourse.id };
+          pendingPayment = { id: data.payment_id, course_id: currentCourse.id, status: 'pending' };
+          refreshEnrollUI(currentCourse);
+          IFINSTA.setMsg(msg, 'Enrolment created. Complete payment to unlock the course.', 'success');
+        } else {
+          IFINSTA.setMsg(msg, 'Enrolment successful. Taking you to your dashboard...', 'success');
+          setTimeout(() => { window.location.href = IFINSTA.dashboardPath(activeUser.role) + '?tab=learning'; }, 700);
+        }
+      } catch (e) {
+        IFINSTA.setMsg(msg, e.message || 'Could not enrol right now. Please try again.', 'error');
+        refreshEnrollUI(currentCourse);
+      }
+    });
+
+    document.getElementById('payNowBtn').addEventListener('click', async () => {
+      if (!pendingPayment) return;
+      const btn = document.getElementById('payNowBtn');
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+      try {
+        await IFINSTA.api(`/api/payments/${pendingPayment.id}/pay`, { method: 'POST' });
+        IFINSTA.toast('Payment complete. Your course is unlocked.', 'success');
+        setTimeout(() => {
+          window.location.href = IFINSTA.dashboardPath(user.role) + '?tab=learning';
+        }, 700);
+      } catch (e) {
+        IFINSTA.toast(e.message || 'Payment failed.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Complete payment';
+      }
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      IFINSTA.share(document.title, window.location.href);
+    });
+
+    loadCourse();
+  </script>
+</body>
+</html>

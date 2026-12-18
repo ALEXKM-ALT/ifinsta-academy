@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IFINSTA Academy tutors — coaches who help you get unstuck and stay on track.">
+  <title>Tutors - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li>
+      </ul>
+      <div class="nav-actions"><a class="btn btn-ghost" href="/login" id="navSignIn">Sign in</a><a class="btn btn-primary btn-sm" href="/register" id="navCta">Start free</a></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Tutor support</div>
+        <h1>Never get stuck alone</h1>
+        <p>Tutors watch learner progress, spot who is falling behind, and run live help sessions — so questions get answered while they still matter.</p>
+        <div class="trust-strip" style="justify-content:flex-start;padding-bottom:0;"><span>Progress-aware coaching</span><span>Live office hours</span><span>At-risk learner follow-up</span></div>
+      </div>
+    </section>
+    <section class="section" style="padding-top:36px;">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Meet the tutors</div>
+          <h2 style="font-size:1.6rem;">Coaches in your corner</h2>
+          <p id="tutorStatus">Loading tutors...</p>
+        </div>
+        <div class="instructor-grid" id="tutorGrid"></div>
+
+        <div class="method-grid" style="margin-top:40px;">
+          <div class="method-card"><div class="method-icon">1</div><h3>We watch progress</h3><p>Tutors see lesson completion and assessment scores across their learners — early enough to help.</p></div>
+          <div class="method-card"><div class="method-icon">2</div><h3>We run live help</h3><p>Office hours and Q&A sessions untangle blockers in real time, for whole cohorts at once.</p></div>
+          <div class="method-card"><div class="method-icon">3</div><h3>We follow up</h3><p>Learners below 25% progress get flagged first — support goes where it is needed most.</p></div>
+          <div class="method-card"><div class="method-icon">✓</div><h3>You keep the proof</h3><p>With tutor support behind you, assessments passed and certificates earned are yours to keep.</p></div>
+        </div>
+
+        <div class="info-card" style="margin-top:36px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:4px;">Love helping people learn?</h3>
+            <p style="margin:0;">Join as a tutor, get assigned learners, and sponsor their progress from your tutor dashboard.</p>
+          </div>
+          <a class="btn btn-primary" href="/register">Become a tutor</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a class="brand" href="/" style="color:#fff;"><div class="brand-mark">IF</div><span>IFINSTA Academy<small style="color:#8fa8c9;">Learn. Build. Grow.</small></span></a><p>Skills-first learning with real projects, meaningful assessments and publicly verifiable credentials.</p></div>
+        <div class="footer-col"><h4>Platform</h4><ul><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="/About/">About</a></li><li><a href="/Contact/">Contact</a></li><li><a href="/Help Center/">Help Center</a></li></ul></div>
+        <div class="footer-col"><h4>Account</h4><ul><li><a href="/register">Create account</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 IFINSTA Academy.</span><span>Support that shows up early.</span></div>
+    </div>
+  </footer>
+  <script src="/assets/app.js"></script>
+  <script>
+    IFINSTA.initNav();
+    async function load() {
+      const grid = document.getElementById('tutorGrid');
+      const status = document.getElementById('tutorStatus');
+      grid.innerHTML = IFINSTA.skeletonCards(3);
+      try {
+        const people = await IFINSTA.api('/api/users/instructors');
+        const tutors = people.filter(p => p.role === 'tutor');
+        status.textContent = tutors.length ? `${tutors.length} tutor${tutors.length === 1 ? '' : 's'} supporting learners now` : 'Tutor assignments open as cohorts start';
+        grid.innerHTML = tutors.length ? tutors.map(p => `
+          <article class="instructor-card">
+            <div class="instructor-head">
+              <div class="avatar-sm" style="width:52px;height:52px;font-size:1rem;">${IFINSTA.initials(p.first_name, p.last_name)}</div>
+              <div>
+                <h3>${IFINSTA.esc(p.first_name)} ${IFINSTA.esc(p.last_name)}</h3>
+                <div class="headline">${IFINSTA.esc(p.headline || 'IFINSTA Academy tutor')}</div>
+              </div>
+            </div>
+            <p>${IFINSTA.esc(p.bio || p.headline || 'Learning coach at IFINSTA Academy.')}</p>
+            <div class="instructor-stats">
+              <span><strong>${IFINSTA.fmtNumber(p.student_count || 0)}</strong> learners supported</span>
+              <span class="badge badge-green">Tutor</span>
+            </div>
+          </article>`).join('') : '<div class="info-card" style="grid-column:1/-1;"><h3>Tutors are being assigned</h3><p>Enrol in a course and a tutor will be matched to your cohort. Meanwhile, live sessions are listed in learner dashboards.</p></div>';
+      } catch (e) {
+        grid.innerHTML = '<div class="info-card" style="grid-column:1/-1;"><h3>Unable to load tutors</h3><p>Please make sure the IFINSTA server is running and refresh.</p></div>';
+        status.textContent = '';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

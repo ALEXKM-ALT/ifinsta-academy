@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instructor Dashboard - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <div class="sidebar-label">Teach</div>
+      <ul class="side-nav">
+        <li><a href="#" class="active" data-tab="overview"><span class="nav-icon">⌂</span>Overview</a></li>
+        <li><a href="#" data-tab="courses"><span class="nav-icon">▤</span>My courses</a></li>
+        <li><a href="#" data-tab="assessments"><span class="nav-icon">✎</span>Assessments</a></li>
+        <li><a href="#" data-tab="live"><span class="nav-icon">◉</span>Live classes</a></li>
+        <li><a href="#" data-tab="students"><span class="nav-icon">◐</span>Students</a></li>
+      </ul>
+      <div class="sidebar-label">Account</div>
+      <ul class="side-nav">
+        <li><a href="/Instructors/"><span class="nav-icon">◎</span>Public profile</a></li>
+        <li><a href="/" ><span class="nav-icon">↗</span>Website home</a></li>
+        <li><a href="#" id="logoutBtn"><span class="nav-icon">⎋</span>Sign out</a></li>
+      </ul>
+      <div class="sidebar-foot"><div class="user-chip"><div class="avatar" id="userAvatar">U</div><div class="meta"><strong id="userName">Instructor</strong><span id="userRole">instructor</span></div></div></div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div><h1 id="pageTitle">Overview</h1><p id="pageSubtitle">Your courses, learners and revenue at a glance.</p></div>
+        <a class="btn btn-outline btn-sm" href="/Courses/">View catalogue</a>
+      </div>
+      <div class="content">
+        <div id="globalMsg" class="form-msg" aria-live="polite"></div>
+
+        <section id="tab-overview">
+          <div class="stat-grid">
+            <div class="stat-card"><div class="label">My courses</div><div class="value" id="statCourses">0</div><div class="note">Published by you</div></div>
+            <div class="stat-card"><div class="label">Students</div><div class="value" id="statStudents">0</div><div class="note">Enrolled learners</div></div>
+            <div class="stat-card"><div class="label">Pending grades</div><div class="value" id="statPending">0</div><div class="note">Submissions awaiting review</div></div>
+            <div class="stat-card"><div class="label">Revenue (KES)</div><div class="value" id="statRevenue">0</div><div class="note">Completed payments</div></div>
+          </div>
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header"><div><h2>Top learners</h2><p>Highest average progress in your courses.</p></div><a class="link" href="#" onclick="showTab('students');return false;">All students</a></div>
+              <div id="topStudents"><p class="muted">Loading...</p></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div><h2>Needs grading</h2><p>Submissions not yet graded.</p></div><a class="link" href="#" onclick="showTab('assessments');return false;">Assessments</a></div>
+              <div id="pendingList"><p class="muted">Loading...</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-courses" style="display:none;">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header"><div><h2>Create a course</h2><p>Publish a new course under your name.</p></div></div>
+              <form id="courseForm">
+                <div class="field"><label for="cTitle">Course title *</label><input id="cTitle" required placeholder="e.g. JavaScript for Beginners"></div>
+                <div class="field"><label for="cDesc">Description</label><textarea id="cDesc" rows="3" placeholder="What will learners build and prove?"></textarea></div>
+                <div class="form-grid-2">
+                  <div class="field"><label for="cLevel">Level</label><select id="cLevel"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
+                  <div class="field"><label for="cCategory">Category</label><select id="cCategory"><option>Technology</option><option>Data & AI</option><option>Business</option><option>Design</option><option>Professional</option></select></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="field"><label for="cPrice">Price (KES)</label><input id="cPrice" type="number" min="0" value="0"></div>
+                  <div class="field"><label for="cWeeks">Duration (weeks)</label><input id="cWeeks" type="number" min="1" value="8"></div>
+                </div>
+                <div class="field"><label for="cOutcome">Key outcome (one per line)</label><textarea id="cOutcome" rows="2" placeholder="Build a portfolio-ready project"></textarea></div>
+                <button class="btn btn-primary" type="submit" id="courseBtn" style="width:100%;">Publish course</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div><h2>My courses</h2><p id="courseCount"></p></div></div>
+              <div id="courseList"><p class="muted">Loading courses...</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-assessments" style="display:none;">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header"><div><h2>New assessment</h2><p>Auto-graded quiz for one of your courses.</p></div></div>
+              <form id="assessmentForm">
+                <div class="field"><label for="aCourse">Course *</label><select id="aCourse" required></select></div>
+                <div class="field"><label for="aTitle">Title *</label><input id="aTitle" required placeholder="e.g. Module 1 Check"></div>
+                <div class="field"><label for="aDesc">Description</label><textarea id="aDesc" rows="2"></textarea></div>
+                <div class="form-grid-2">
+                  <div class="field"><label for="aPass">Pass score (%)</label><input id="aPass" type="number" min="1" max="100" value="70"></div>
+                  <div class="field"><label for="aAttempts">Max attempts</label><input id="aAttempts" type="number" min="1" max="10" value="3"></div>
+                </div>
+                <button class="btn btn-primary" type="submit" style="width:100%;">Create assessment</button>
+              </form>
+              <div class="divider"></div>
+              <h3 style="color:var(--navy);font-size:1rem;margin-bottom:12px;">Add a question</h3>
+              <form id="questionForm">
+                <div class="field"><label for="qAssessment">Assessment *</label><select id="qAssessment" required></select></div>
+                <div class="field"><label for="qText">Question *</label><input id="qText" required placeholder="Question text"></div>
+                <div class="form-grid-2">
+                  <div class="field"><label for="qType">Type</label><select id="qType"><option value="multiple_choice">Multiple choice</option><option value="true_false">True / False</option><option value="short_answer">Short answer</option></select></div>
+                  <div class="field"><label for="qPoints">Points</label><input id="qPoints" type="number" min="1" value="25"></div>
+                </div>
+                <div class="field"><label for="qOptions">Options (comma-separated, MC/TF only)</label><input id="qOptions" placeholder="Option A, Option B, Option C"></div>
+                <div class="field"><label for="qAnswer">Correct answer *</label><input id="qAnswer" required placeholder="Exact correct answer"></div>
+                <button class="btn btn-outline" type="submit" style="width:100%;">Add question</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div><h2>Pending submissions</h2><p>Grade manually where needed.</p></div></div>
+              <div id="pendingFull"><p class="muted">Loading...</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-live" style="display:none;">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header"><div><h2>Schedule a live class</h2><p>Meeting links stay private to enrolled learners.</p></div></div>
+              <form id="liveForm">
+                <div class="field"><label for="lCourse">Course *</label><select id="lCourse" required></select></div>
+                <div class="field"><label for="lTitle">Session title *</label><input id="lTitle" required placeholder="e.g. Live Q&A: project help"></div>
+                <div class="field"><label for="lWhen">Date & time *</label><input id="lWhen" type="datetime-local" required></div>
+                <div class="form-grid-2">
+                  <div class="field"><label for="lMinutes">Duration (min)</label><input id="lMinutes" type="number" min="15" value="60"></div>
+                  <div class="field"><label for="lUrl">Meeting URL</label><input id="lUrl" placeholder="https://meet.example.com/..."></div>
+                </div>
+                <button class="btn btn-primary" type="submit" style="width:100%;">Schedule class</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div><h2>My live classes</h2><p>Upcoming and past sessions you created.</p></div></div>
+              <div id="liveList"><p class="muted">Loading...</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-students" style="display:none;">
+          <div class="panel">
+            <div class="panel-header"><div><h2>Students</h2><p>Learners enrolled in your courses, by progress.</p></div></div>
+            <div id="studentList"><p class="muted">Loading...</p></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="/assets/app.js"></script>
+  <script>
+    const user = IFINSTA.requireAuth(['instructor', 'super_admin']);
+    if (!user) throw new Error('Auth required');
+    document.getElementById('userName').textContent = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email;
+    document.getElementById('userAvatar').textContent = IFINSTA.initials(user.first_name, user.last_name);
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); IFINSTA.logout(); });
+
+    let data = null;
+    let allAssessments = [];
+
+    const tabMeta = {
+      overview: ['Overview', 'Your courses, learners and revenue at a glance.'],
+      courses: ['My courses', 'Create and manage the courses you teach.'],
+      assessments: ['Assessments', 'Create auto-graded quizzes and grade submissions.'],
+      live: ['Live classes', 'Schedule sessions only your learners can join.'],
+      students: ['Students', 'Learner progress across your courses.']
+    };
+
+    function showTab(tab) {
+      Object.keys(tabMeta).forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? '' : 'none';
+        document.querySelector(`.side-nav a[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
+      });
+      document.getElementById('pageTitle').textContent = tabMeta[tab][0];
+      document.getElementById('pageSubtitle').textContent = tabMeta[tab][1];
+    }
+    document.querySelectorAll('.side-nav a[data-tab]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); showTab(a.dataset.tab); }));
+
+    function msg(text, type) {
+      const el = document.getElementById('globalMsg');
+      IFINSTA.setMsg(el, text, type || 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function loadAll() {
+      try {
+        data = await IFINSTA.api('/api/dashboard/instructor');
+        const s = data.stats || {};
+        document.getElementById('statCourses').textContent = s.courses || 0;
+        document.getElementById('statStudents').textContent = s.students || 0;
+        document.getElementById('statPending').textContent = s.pending_grades || 0;
+        document.getElementById('statRevenue').textContent = IFINSTA.fmtNumber(s.revenue || 0);
+        renderCourses(); renderStudents(); renderPending(); renderLive(); fillSelects();
+      } catch (e) {
+        msg('Could not load dashboard: ' + (e.message || ''), 'error');
+      }
+    }
+
+    async function loadAssessments() {
+      allAssessments = [];
+      for (const c of (data.courses || [])) {
+        try {
+          const list = await IFINSTA.api('/api/assessments/course/' + c.id);
+          (list || []).forEach(a => allAssessments.push(a));
+        } catch (e) { /* ignore */ }
+      }
+      fillSelects();
+    }
+
+    function fillSelects() {
+      if (!data) return;
+      const opts = (data.courses || []).map(c => `<option value="${c.id}">${IFINSTA.esc(c.title)}</option>`).join('');
+      ['aCourse', 'lCourse'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts || '<option value="">No courses yet</option>'; });
+      const qSel = document.getElementById('qAssessment');
+      qSel.innerHTML = allAssessments.length
+        ? allAssessments.map(a => `<option value="${a.id}">${IFINSTA.esc(a.title)} (${IFINSTA.esc(a.course_title || '')})</option>`).join('')
+        : '<option value="">Create an assessment first</option>';
+    }
+
+    function renderCourses() {
+      const wrap = document.getElementById('courseList');
+      const courses = data.courses || [];
+      document.getElementById('courseCount').textContent = `${courses.length} course${courses.length === 1 ? '' : 's'}`;
+      if (!courses.length) {
+        wrap.innerHTML = '<div class="empty-state"><h3>No courses yet</h3><p>Create your first course with the form — it appears in the catalogue immediately.</p></div>';
+        return;
+      }
+      wrap.innerHTML = courses.map(c => `
+        <div class="enroll-item">
+          <div class="enroll-icon ic-blue">${IFINSTA.esc(IFINSTA.iconFor(c.title))}</div>
+          <div class="enroll-body">
+            <h3><a href="/Courses/course.html?id=${c.id}" style="color:inherit;">${IFINSTA.esc(c.title)}</a></h3>
+            <p class="meta">${IFINSTA.esc(IFINSTA.levelLabel(c.level))} • ${IFINSTA.esc(c.category || '')} • ${c.lesson_count || 0} lessons • ${c.enrollment_count || 0} learners</p>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="badge ${Number(c.price) === 0 ? 'badge-green' : 'badge-blue'}">${Number(c.price) === 0 ? 'Free' : 'KES ' + IFINSTA.fmtNumber(c.price)}</span>
+              ${c.rating ? IFINSTA.stars(c.rating, c.review_count) : ''}
+              <button class="btn btn-ghost btn-sm" onclick="deleteCourse(${c.id}, this)">Delete</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderStudents() {
+      const students = data.students || [];
+      const list = students.map(s => `
+        <div class="enroll-item">
+          <div class="avatar-sm">${IFINSTA.initials(s.first_name, s.last_name)}</div>
+          <div class="enroll-body">
+            <h3 style="font-size:.96rem;">${IFINSTA.esc(s.first_name)} ${IFINSTA.esc(s.last_name)}</h3>
+            <p class="meta">${IFINSTA.esc(s.email)} • ${s.course_count || 0} course${Number(s.course_count) === 1 ? '' : 's'}</p>
+            <div class="bar" style="margin-top:8px;"><span style="width:${Math.min(100, Number(s.avg_progress || 0))}%"></span></div>
+          </div>
+          <div class="enroll-side"><div class="pct">${Math.round(Number(s.avg_progress || 0))}%</div><div class="muted" style="font-size:.8rem;">avg progress</div></div>
+        </div>`).join('');
+      document.getElementById('studentList').innerHTML = students.length ? list : '<div class="empty-state"><h3>No students yet</h3><p>Learners who enrol in your courses will appear here with their progress.</p></div>';
+      document.getElementById('topStudents').innerHTML = students.length ? students.slice(0, 4).map(s => `
+        <div class="enroll-item">
+          <div class="avatar-sm">${IFINSTA.initials(s.first_name, s.last_name)}</div>
+          <div class="enroll-body"><h3 style="font-size:.94rem;">${IFINSTA.esc(s.first_name)} ${IFINSTA.esc(s.last_name)}</h3><p class="meta">${Math.round(Number(s.avg_progress || 0))}% average progress</p></div>
+        </div>`).join('') : '<p class="muted">No learners yet.</p>';
+    }
+
+    function pendingHtml() {
+      const pending = data.pending_submissions || [];
+      if (!pending.length) return '<div class="empty-state"><h3>All caught up</h3><p>No ungraded submissions right now. Auto-graded quizzes are scored instantly.</p></div>';
+      return pending.map(s => `
+        <div class="enroll-item">
+          <div class="enroll-body">
+            <h3 style="font-size:.94rem;">${IFINSTA.esc(s.first_name)} ${IFINSTA.esc(s.last_name)} — ${IFINSTA.esc(s.assessment_title || 'Assessment')}</h3>
+            <p class="meta">${IFINSTA.esc(s.course_title || '')} • Submitted ${IFINSTA.fmtDate(s.submitted_at)} • Current score ${s.score === null || s.score === undefined ? '—' : Number(s.score).toFixed(0) + '%'}</p>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="number" min="0" max="100" value="${s.score ?? 70}" id="grade_${s.id}" style="width:90px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;">
+              <button class="btn btn-primary btn-sm" onclick="gradeSubmission(${s.id})">Grade</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderPending() {
+      document.getElementById('pendingList').innerHTML = pendingHtml();
+      document.getElementById('pendingFull').innerHTML = pendingHtml();
+    }
+
+    async function gradeSubmission(id) {
+      const input = document.getElementById('grade_' + id);
+      const score = input ? Number(input.value) : 70;
+      try {
+        await IFINSTA.api('/api/assessments/submissions/' + id + '/grade', { method: 'PUT', body: JSON.stringify({ score }) });
+        msg('Submission graded: ' + score + '%.');
+        await loadAll();
+      } catch (e) { msg(e.message || 'Could not grade.', 'error'); }
+    }
+
+    async function deleteCourse(id, btn) {
+      if (!confirm('Delete this course permanently? Enrolments and lessons will be removed.')) return;
+      if (btn) btn.disabled = true;
+      try {
+        await IFINSTA.api('/api/courses/' + id, { method: 'DELETE' });
+        msg('Course deleted.');
+        await loadAll(); await loadAssessments();
+      } catch (e) { msg(e.message || 'Could not delete course.', 'error'); if (btn) btn.disabled = false; }
+    }
+
+    function renderLive() {
+      const wrap = document.getElementById('liveList');
+      const classes = data.live_classes || [];
+      wrap.innerHTML = classes.length ? classes.map(lc => `
+        <div class="enroll-item">
+          <div class="enroll-icon ic-gold">◉</div>
+          <div class="enroll-body">
+            <h3 style="font-size:.96rem;">${IFINSTA.esc(lc.title)}</h3>
+            <p class="meta">${IFINSTA.esc(lc.course_title || '')} • ${IFINSTA.fmtDateTime(lc.scheduled_at)} • ${lc.duration_minutes || 60} min</p>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-gray">${IFINSTA.esc(lc.status || 'scheduled')}</span>
+              <button class="btn btn-ghost btn-sm" onclick="deleteLive(${lc.id}, this)">Delete</button>
+            </div>
+          </div>
+        </div>`).join('') : '<div class="empty-state"><h3>No live classes yet</h3><p>Schedule a Q&A or office hour — enrolled learners will see it in their dashboard.</p></div>';
+    }
+
+    async function deleteLive(id, btn) {
+      if (!confirm('Delete this live class?')) return;
+      if (btn) btn.disabled = true;
+      try {
+        await IFINSTA.api('/api/live-classes/' + id, { method: 'DELETE' });
+        msg('Live class deleted.');
+        await loadAll();
+      } catch (e) { msg(e.message || 'Could not delete.', 'error'); if (btn) btn.disabled = false; }
+    }
+
+    document.getElementById('courseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const outcomes = document.getElementById('cOutcome').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const payload = {
+        title: document.getElementById('cTitle').value.trim(),
+        description: document.getElementById('cDesc').value.trim(),
+        level: document.getElementById('cLevel').value,
+        category: document.getElementById('cCategory').value,
+        price: Number(document.getElementById('cPrice').value || 0),
+        duration_weeks: Number(document.getElementById('cWeeks').value || 8),
+        outcomes
+      };
+      if (!payload.title) return msg('Course title is required.', 'error');
+      try {
+        const created = await IFINSTA.api('/api/courses', { method: 'POST', body: JSON.stringify(payload) });
+        msg('Course published: ' + payload.title + '. Add lessons from the API or ask admin to seed curriculum.');
+        e.target.reset(); document.getElementById('cPrice').value = 0; document.getElementById('cWeeks').value = 8;
+        await loadAll(); await loadAssessments();
+        if (created && created.id) showTab('courses');
+      } catch (err) { msg(err.message || 'Could not create course.', 'error'); }
+    });
+
+    document.getElementById('assessmentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const course_id = document.getElementById('aCourse').value;
+      const title = document.getElementById('aTitle').value.trim();
+      if (!course_id || !title) return msg('Choose a course and add a title.', 'error');
+      try {
+        await IFINSTA.api('/api/assessments', {
+          method: 'POST',
+          body: JSON.stringify({
+            course_id, title,
+            description: document.getElementById('aDesc').value.trim(),
+            type: 'quiz',
+            pass_score: Number(document.getElementById('aPass').value || 70),
+            max_attempts: Number(document.getElementById('aAttempts').value || 3)
+          })
+        });
+        msg('Assessment created: ' + title + '. Now add questions below.');
+        e.target.reset(); document.getElementById('aPass').value = 70; document.getElementById('aAttempts').value = 3;
+        await loadAssessments();
+      } catch (err) { msg(err.message || 'Could not create assessment.', 'error'); }
+    });
+
+    document.getElementById('questionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const assessmentId = document.getElementById('qAssessment').value;
+      if (!assessmentId) return msg('Create an assessment first.', 'error');
+      const optionsRaw = document.getElementById('qOptions').value.split(',').map(s => s.trim()).filter(Boolean);
+      try {
+        await IFINSTA.api('/api/assessments/' + assessmentId + '/questions', {
+          method: 'POST',
+          body: JSON.stringify({
+            question_text: document.getElementById('qText').value.trim(),
+            type: document.getElementById('qType').value,
+            options: optionsRaw,
+            correct_answer: document.getElementById('qAnswer').value.trim(),
+            points: Number(document.getElementById('qPoints').value || 25)
+          })
+        });
+        msg('Question added.');
+        e.target.reset(); document.getElementById('qPoints').value = 25;
+      } catch (err) { msg(err.message || 'Could not add question.', 'error'); }
+    });
+
+    document.getElementById('liveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const course_id = document.getElementById('lCourse').value;
+      const title = document.getElementById('lTitle').value.trim();
+      const when = document.getElementById('lWhen').value;
+      if (!course_id || !title || !when) return msg('Course, title and date/time are required.', 'error');
+      try {
+        await IFINSTA.api('/api/live-classes', {
+          method: 'POST',
+          body: JSON.stringify({
+            course_id, title,
+            scheduled_at: new Date(when).toISOString(),
+            duration_minutes: Number(document.getElementById('lMinutes').value || 60),
+            meeting_url: document.getElementById('lUrl').value.trim() || null
+          })
+        });
+        msg('Live class scheduled: ' + title);
+        e.target.reset();
+        await loadAll();
+      } catch (err) { msg(err.message || 'Could not schedule class.', 'error'); }
+    });
+
+    (async () => { await loadAll(); await loadAssessments(); })();
+  </script>
+</body>
+</html>

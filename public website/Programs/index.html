@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Structured programs at IFINSTA Academy — coherent learning paths across schools of technology, business and design.">
+  <title>Programs - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li><li><a href="/Courses/">Courses</a></li><li><a class="active" href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li>
+      </ul>
+      <div class="nav-actions"><a class="btn btn-ghost" href="/login" id="navSignIn">Sign in</a><a class="btn btn-primary btn-sm" href="/register" id="navCta">Start free</a></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Schools & programs</div>
+        <h1>Choose a path, not just a playlist</h1>
+        <p>Programs organise courses into a coherent journey within each school — so every course builds on the last and your credential tells a complete story.</p>
+        <div class="trust-strip" style="justify-content:flex-start;padding-bottom:0;">
+          <span>Structured sequences</span><span>Project-based</span><span>Verifiable credentials</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:36px;">
+      <div class="container">
+        <div class="section-head-row">
+          <div class="section-header" style="margin-bottom:0;">
+            <div class="eyebrow">All programs</div>
+            <h2>Programs by school</h2>
+            <p id="programsStatus">Loading programs...</p>
+          </div>
+          <a class="btn btn-outline" href="/Courses/">Browse individual courses</a>
+        </div>
+        <div class="program-grid" id="programGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-header center">
+          <div class="eyebrow" style="justify-content:center;">How programs work</div>
+          <h2>One goal, sequenced end to end</h2>
+          <p>Each program maps courses to outcomes. Complete them in order, pass the assessments, and claim verified certificates along the way.</p>
+        </div>
+        <div class="method-grid">
+          <div class="method-card"><div class="method-icon">1</div><div class="num">01</div><h3>Pick your school</h3><p>Technology, Business or Design — choose where your goals live.</p></div>
+          <div class="method-card"><div class="method-icon">2</div><div class="num">02</div><h3>Follow the sequence</h3><p>Courses are ordered so skills compound instead of repeating.</p></div>
+          <div class="method-card"><div class="method-icon">3</div><div class="num">03</div><h3>Prove it as you go</h3><p>Assessments and projects at each step, with feedback that means something.</p></div>
+          <div class="method-card"><div class="method-icon">4</div><div class="num">04</div><h3>Share verified proof</h3><p>Every certificate is publicly verifiable by credential ID — anywhere, anytime.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="info-card" style="display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:4px;">Training a team?</h3>
+            <p style="margin:0;">Organization accounts add team management, progress reporting and centralised purchases.</p>
+          </div>
+          <a class="btn btn-primary" href="/Contact/">Talk to us about teams</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a class="brand" href="/" style="color:#fff;"><div class="brand-mark">IF</div><span>IFINSTA Academy<small style="color:#8fa8c9;">Learn. Build. Grow.</small></span></a><p>Skills-first learning with real projects, meaningful assessments and publicly verifiable credentials.</p></div>
+        <div class="footer-col"><h4>Platform</h4><ul><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="/About/">About</a></li><li><a href="/Contact/">Contact</a></li><li><a href="/Help Center/">Help Center</a></li></ul></div>
+        <div class="footer-col"><h4>Account</h4><ul><li><a href="/register">Create account</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 IFINSTA Academy.</span><span>Structured paths to proven skills.</span></div>
+    </div>
+  </footer>
+  <script src="/assets/app.js"></script>
+  <script>
+    IFINSTA.initNav();
+    async function loadPrograms() {
+      const grid = document.getElementById('programGrid');
+      const status = document.getElementById('programsStatus');
+      grid.innerHTML = IFINSTA.skeletonCards(3);
+      try {
+        const programs = await IFINSTA.api('/api/academic/programs');
+        status.textContent = `${programs.length} program${programs.length === 1 ? '' : 's'} across IFINSTA schools`;
+        if (!programs.length) {
+          grid.innerHTML = '<div class="info-card" style="grid-column:1/-1;"><h3>Programs coming soon</h3><p>Structured programs are being prepared. Browse individual courses in the meantime.</p></div>';
+          return;
+        }
+        grid.innerHTML = programs.map(p => `
+          <article class="program-card">
+            <div class="program-top">
+              <div class="program-icon">${IFINSTA.esc((p.school_name || 'IF').slice(0, 2).toUpperCase())}</div>
+              <div>
+                <h3>${IFINSTA.esc(p.name)}</h3>
+                <div class="school">${IFINSTA.esc(p.school_name || 'IFINSTA Academy')}${p.department_name ? ' · ' + IFINSTA.esc(p.department_name) : ''}</div>
+              </div>
+            </div>
+            <div class="program-meta">
+              <span class="badge">${p.course_count || 0} courses</span>
+              <span class="badge">${p.duration_weeks ? Math.round(p.duration_weeks / 4) + ' months' : 'Flexible'}</span>
+              <span class="badge badge-green">Certificate</span>
+            </div>
+            <p>${IFINSTA.esc(p.description || 'A structured path to practical, verifiable ability.')}</p>
+            <div class="program-foot">
+              <span class="muted" style="font-size:.84rem;">${IFINSTA.fmtNumber(p.enrollment_count || 0)} learners</span>
+              <a class="link-arrow" href="/Courses/">View courses</a>
+            </div>
+          </article>`).join('');
+      } catch (e) {
+        grid.innerHTML = '<div class="info-card" style="grid-column:1/-1;"><h3>Unable to load programs</h3><p>Please make sure the IFINSTA server is running and refresh the page.</p></div>';
+        status.textContent = '';
+      }
+    }
+    loadPrograms();
+  </script>
+</body>
+</html>

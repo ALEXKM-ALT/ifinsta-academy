@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Verify an IFINSTA Academy certificate.">
+  <title>Verify Certificate — IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <div class="brand-mark">IF</div>
+        <span>IFINSTA Academy<small>Learn. Build. Grow.</small></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/Courses/">Courses</a></li>
+        <li><a href="/About/">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="btn btn-outline btn-sm" href="/login">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="narrow">
+      <div class="section-header center">
+        <div class="eyebrow" style="justify-content:center;">Certificate verification</div>
+        <h2>Verify an IFINSTA Academy certificate</h2>
+        <p>Enter a certificate ID to confirm its authenticity and view the issued credential details.</p>
+      </div>
+
+      <div class="panel" style="max-width:760px;margin:0 auto;">
+        <form id="verifyForm" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+          <div class="field" style="flex:1;margin-bottom:0;min-width:220px;">
+            <label for="certId">Certificate ID</label>
+            <input id="certId" type="text" placeholder="e.g. 1" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Verify certificate</button>
+        </form>
+        <div id="verifyMsg" class="form-msg" style="margin-top:16px;" aria-live="polite"></div>
+        <div id="verifyResult" style="margin-top:20px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:0;">
+        <span>© 2026 IFINSTA Academy.</span>
+        <span>Credential verification</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js"></script>
+  <script>
+    const form = document.getElementById('verifyForm');
+    const input = document.getElementById('certId');
+    const msg = document.getElementById('verifyMsg');
+    const result = document.getElementById('verifyResult');
+
+    async function verify(id) {
+      IFINSTA.clearMsg(msg);
+      result.innerHTML = '<p class="muted">Checking certificate...</p>';
+      try {
+        const c = await IFINSTA.api('/api/certificates/verify/' + encodeURIComponent(id));
+        const certNo = c.certificate_number || ('IFINSTA-' + c.id);
+        result.innerHTML = `
+          <div style="border:1px solid #cfe6da;background:#f4fbf8;border-radius:16px;padding:24px;">
+            <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+              <div>
+                <span class="badge badge-green">Valid certificate</span>
+                <h3 style="color:var(--navy);font-size:1.5rem;margin:14px 0 6px;">${IFINSTA.esc(c.first_name)} ${IFINSTA.esc(c.last_name)}</h3>
+                <p style="color:var(--muted);margin-bottom:4px;">has successfully completed</p>
+                <p style="color:var(--navy);font-weight:800;font-size:1.1rem;">${IFINSTA.esc(c.course_title)}</p>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Certificate ID</div>
+                <div style="font-weight:800;color:var(--navy);margin-top:4px;">${IFINSTA.esc(certNo)}</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid #d7ebe2;">
+              <div><div class="muted" style="font-size:0.82rem;">Issued by</div><strong style="color:var(--navy);">IFINSTA Academy</strong></div>
+              <div><div class="muted" style="font-size:0.82rem;">Issue date</div><strong style="color:var(--navy);">${IFINSTA.esc(IFINSTA.fmtDate(c.issued_at))}</strong></div>
+              <div><div class="muted" style="font-size:0.82rem;">Status</div><strong style="color:#168a64;">Valid</strong></div>
+            </div>
+          </div>`;
+      } catch (e) {
+        result.innerHTML = `
+          <div style="border:1px solid #f3caca;background:#fff7f7;border-radius:16px;padding:24px;">
+            <span class="badge badge-red">Not found</span>
+            <h3 style="color:var(--navy);margin:14px 0 8px;">Certificate could not be verified</h3>
+            <p class="muted">We couldn't find a valid certificate with that ID. Check the ID and try again.</p>
+          </div>`;
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = input.value.trim();
+      if (!id) { IFINSTA.setMsg(msg, 'Please enter a certificate ID.', 'error'); return; }
+      verify(id);
+      const url = new URL(window.location.href);
+      url.searchParams.set('id', id);
+      history.replaceState({}, '', url);
+    });
+
+    const preset = new URLSearchParams(window.location.search).get('id');
+    if (preset) { input.value = preset; verify(preset); }
+  </script>
+</body>
+</html>

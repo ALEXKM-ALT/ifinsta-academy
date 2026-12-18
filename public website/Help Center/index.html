@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IFINSTA Academy Help Center — answers about courses, certificates, payments and accounts, plus tracked support.">
+  <title>Help Center - IFINSTA Academy</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><div class="brand-mark">IF</div><span>IFINSTA Academy<small>Learn. Build. Grow.</small></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li>
+        <li><a href="/About/">About</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li>
+      </ul>
+      <div class="nav-actions"><a class="btn btn-ghost" href="/login" id="navSignIn">Sign in</a><a class="btn btn-primary btn-sm" href="/register" id="navCta">Start free</a></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Help Center</div>
+        <h1>Answers, fast</h1>
+        <p>Start with the questions learners ask most. Still stuck? Open a tracked support ticket below — signed-in learners get replies in their dashboard.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:36px;">
+      <div class="container">
+        <div class="faq-list">
+          <div class="faq-item"><button class="faq-question" aria-expanded="false">How do I start a course?</button><div class="faq-answer"><p>Create a free account, open any course, and click <strong>Enrol</strong>. Free courses unlock immediately. Paid courses unlock after payment — you will see a “Complete payment” button on the course page and in your dashboard.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false">How is my progress calculated?</button><div class="faq-answer"><p>Progress is evidence-based: it is the share of lessons you have marked complete in the lesson workspace. Complete all lessons to reach 100%.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false">How do assessments work?</button><div class="faq-answer"><p>Open the <strong>Assessments</strong> tab in your dashboard. Each quiz has a pass mark (70%) and up to 3 attempts. Your best score counts, and you get your result immediately after submitting.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false">How do I earn and verify a certificate?</button><div class="faq-answer"><p>Complete a course (100% progress, payment completed if the course is paid), then claim your certificate from the Certificates tab. You receive a unique credential ID like <em>IFINSTA-2026-XXXX</em>. Anyone can check it on the <a class="link" href="/verify/">verification page</a>.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false">I forgot my password</button><div class="faq-answer"><p>Use <strong>“Forgot your password?”</strong> on the <a class="link" href="/login">sign-in page</a>. We will create a reset link for your account.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false">How do live classes work?</button><div class="faq-answer"><p>Instructors schedule live sessions for their courses. Enrolled learners see upcoming classes and can join from their dashboard — meeting links are only visible to enrolled learners.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false">Can my organization train a team?</button><div class="faq-answer"><p>Yes — organization accounts include team management and progress reporting. Message us through <a class="link" href="/Contact/">Contact</a> with your team size.</p></div></div>
+        </div>
+
+        <div class="two-col" style="margin-top:36px;">
+          <div class="panel">
+            <h2 style="color:var(--navy);font-size:1.25rem;margin-bottom:6px;">Open a support ticket</h2>
+            <p class="muted" style="margin-bottom:16px;" id="ticketHint">Sign in to open a tracked ticket and follow our reply in your notifications.</p>
+            <div id="formMsg" class="form-msg" aria-live="polite"></div>
+            <form id="ticketForm" novalidate>
+              <div class="field"><label for="subject">Subject *</label><input id="subject" placeholder="e.g. I cannot open my Python course" required></div>
+              <div class="field">
+                <label for="priority">Priority</label>
+                <select id="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+              </div>
+              <div class="field"><label for="description">Details</label><textarea id="description" rows="5" placeholder="Tell us what happened, including the course name if relevant."></textarea></div>
+              <button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%;">Submit ticket</button>
+            </form>
+          </div>
+          <div>
+            <div class="info-card" style="margin-bottom:18px;">
+              <h3 style="margin-bottom:8px;">Your tickets</h3>
+              <div id="myTickets"><p class="muted">Sign in to see your support tickets.</p></div>
+            </div>
+            <div class="info-card">
+              <h3 style="margin-bottom:8px;">Prefer email-style contact?</h3>
+              <p>Use the <a class="link" href="/Contact/">Contact page</a> for general questions, partnerships and team training.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><a class="brand" href="/" style="color:#fff;"><div class="brand-mark">IF</div><span>IFINSTA Academy<small style="color:#8fa8c9;">Learn. Build. Grow.</small></span></a><p>Skills-first learning with real projects, meaningful assessments and publicly verifiable credentials.</p></div>
+        <div class="footer-col"><h4>Platform</h4><ul><li><a href="/Courses/">Courses</a></li><li><a href="/Programs/">Programs</a></li><li><a href="/Pricing/">Pricing</a></li><li><a href="/verify/">Verify</a></li></ul></div>
+        <div class="footer-col"><h4>Company</h4><ul><li><a href="/About/">About</a></li><li><a href="/Contact/">Contact</a></li><li><a href="/Help Center/">Help Center</a></li></ul></div>
+        <div class="footer-col"><h4>Account</h4><ul><li><a href="/register">Create account</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 IFINSTA Academy.</span><span>Real answers, tracked replies.</span></div>
+    </div>
+  </footer>
+  <script src="/assets/app.js"></script>
+  <script>
+    IFINSTA.initNav();
+    IFINSTA.initFaq();
+    const user = IFINSTA.getUser();
+    const msg = document.getElementById('formMsg');
+
+    async function loadTickets() {
+      const wrap = document.getElementById('myTickets');
+      if (!user || !IFINSTA.getToken()) return;
+      document.getElementById('ticketHint').textContent = 'We reply in your dashboard notifications. Status updates appear below.';
+      try {
+        const tickets = await IFINSTA.api('/api/support');
+        wrap.innerHTML = tickets.length ? tickets.slice(0, 5).map(t => `
+          <div style="padding:12px 0;border-bottom:1px solid #edf1f7;">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <strong style="color:var(--navy);font-size:.92rem;">${IFINSTA.esc(t.subject)}</strong>
+              <span class="badge ${t.status === 'open' ? 'badge-blue' : 'badge-green'}">${IFINSTA.esc(t.status || 'open')}</span>
+            </div>
+            ${t.response ? `<p class="muted" style="margin-top:6px;font-size:.88rem;">Reply: ${IFINSTA.esc(t.response)}</p>` : '<p class="muted" style="margin-top:6px;font-size:.88rem;">Waiting for our reply.</p>'}
+          </div>`).join('') : '<p class="muted">No tickets yet.</p>';
+      } catch (e) {
+        wrap.innerHTML = '<p class="muted">Could not load your tickets right now.</p>';
+      }
+    }
+
+    document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      IFINSTA.clearMsg(msg);
+      if (!user || !IFINSTA.getToken()) {
+        window.location.href = '/login?next=' + encodeURIComponent('/Help Center/');
+        return;
+      }
+      const subject = document.getElementById('subject').value.trim();
+      if (!subject) return IFINSTA.setMsg(msg, 'Please add a subject.', 'error');
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.textContent = 'Submitting...';
+      try {
+        await IFINSTA.api('/api/support', {
+          method: 'POST',
+          body: JSON.stringify({
+            subject,
+            description: document.getElementById('description').value.trim(),
+            priority: document.getElementById('priority').value
+          })
+        });
+        IFINSTA.setMsg(msg, 'Ticket submitted. We will reply — watch your dashboard notifications.', 'success');
+        e.target.reset();
+        loadTickets();
+      } catch (err) {
+        IFINSTA.setMsg(msg, err.message || 'Could not submit your ticket.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Submit ticket';
+      }
+    });
+
+    loadTickets();
+  </script>
+</body>
+</html>
