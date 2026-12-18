@@ -3,6 +3,7 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const initSqlJs = require('sql.js');
 const { migrate } = require('./lib/migrate');
+const { ensureBadgeCatalog, awardBadge } = require('./lib/badges');
 
 const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(__dirname, 'ifinsta.db');
 const now = Date.now();
@@ -31,11 +32,13 @@ async function seed() {
   [
     'lab_submissions', 'lab_exercises',
     'lesson_progress', 'submissions', 'questions', 'assessments', 'lessons', 'modules',
+    'user_badges', 'badges',
     'reviews', 'certificates', 'payments', 'enrollments', 'live_classes',
     'tutor_assignments', 'parent_links', 'notifications', 'contact_messages',
     'password_resets', 'courses', 'programs', 'departments', 'schools',
     'organizations', 'users', 'settings'
   ].forEach(table => db.run(`DELETE FROM ${table}`));
+  ensureBadgeCatalog(db);
 
   // Users
   const password = bcrypt.hashSync('password123', 10);
@@ -475,6 +478,20 @@ async function seed() {
     'INSERT INTO certificates (user_id, course_id, credential_id, status) VALUES (?, ?, ?, ?)',
     [aliceId, webId, 'IFINSTA-2026-WEB001', 'issued']
   );
+  awardBadge(db, {
+    userId: aliceId,
+    slug: 'course-graduate',
+    courseId: webId,
+    awardedBy: adminId,
+    evidence: 'Certificate IFINSTA-2026-WEB001 issued for Web Development Fundamentals.'
+  });
+  awardBadge(db, {
+    userId: aliceId,
+    slug: 'first-certificate',
+    courseId: null,
+    awardedBy: adminId,
+    evidence: 'First certificate IFINSTA-2026-WEB001 issued.'
+  });
 
   // Reviews
   const addReview = (userId, courseId, rating, comment) => insert(

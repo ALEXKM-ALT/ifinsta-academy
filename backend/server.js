@@ -139,6 +139,7 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/assessments', require('./routes/assessments'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/certificates', require('./routes/certificates'));
+app.use('/api/badges', require('./routes/badges'));
 app.use('/api/live-classes', require('./routes/liveClasses'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/support', require('./routes/support'));
@@ -173,6 +174,10 @@ app.get('/register', (req, res) => {
 
 app.get('/verify', (req, res) => {
   res.sendFile(path.join(publicDir, 'verify/index.html'));
+});
+
+app.get('/badge', (req, res) => {
+  res.sendFile(path.join(publicDir, 'badge/index.html'));
 });
 
 app.get('/reset-password', (req, res) => {

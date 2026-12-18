@@ -98,7 +98,7 @@ async function main() {
 
     const pages = [
       '/', '/Courses/', '/Programs/', '/About/', '/Pricing/', '/Contact/',
-      '/Help Center/', '/Instructors/', '/Tutors/', '/verify/', '/login',
+      '/Help Center/', '/Instructors/', '/Tutors/', '/verify/', '/badge/', '/login',
       '/register', '/reset-password?token=x',
       '/core/dashboards/Student/index.html',
       '/core/dashboards/Instructor/index.html',
@@ -169,6 +169,12 @@ async function main() {
     check('certificate issued with credential ID', /^IFINSTA-\d{4}-/.test(cert.credential_id || ''), cert.credential_id);
     const verify = await req('/api/certificates/verify/' + encodeURIComponent(cert.credential_id));
     check('public credential verification', verify.valid === true && verify.course_title.includes('Web'));
+    const myBadges = await req('/api/badges/me', { token });
+    check('badges awarded with certificate', myBadges.length >= 2 && myBadges.some(b => b.badge_slug === 'course-graduate') && myBadges.some(b => b.badge_slug === 'first-certificate'), `${myBadges.length} badges`);
+    check('certificate verification includes badges', Array.isArray(verify.badges) && verify.badges.some(b => b.badge_slug === 'course-graduate'));
+    const graduateBadge = myBadges.find(b => b.badge_slug === 'course-graduate');
+    const badgeVerify = await req('/api/badges/verify/' + encodeURIComponent(graduateBadge.badge_credential_id));
+    check('public badge verification', badgeVerify.valid === true && badgeVerify.badge_name === 'Course Graduate', graduateBadge.badge_credential_id);
 
     // --- Paid enrolment: locked -> pay -> unlocked -------------------------
     const paidEnroll = await req('/api/enrollments', { method: 'POST', token, body: { course_id: python.id } });
@@ -273,6 +279,8 @@ async function main() {
       body: { title: 'E2E Course ' + Date.now(), description: 'Created by e2e', level: 'beginner', category: 'Technology', price: 0 }
     });
     check('instructor creates course', !!created.id);
+    const instructorBadges = await req('/api/badges/me', { token: instructor.token });
+    check('course creator badge awarded', instructorBadges.some(b => b.badge_slug === 'course-creator' && String(b.course_id) === String(created.id)), `${instructorBadges.length} badges`);
     const live = await req('/api/live-classes', {
       method: 'POST', token: instructor.token,
       body: { course_id: created.id, title: 'E2E office hours', scheduled_at: new Date(Date.now() + 86400000).toISOString(), duration_minutes: 45, meeting_url: 'https://meet.example.com/e2e' }

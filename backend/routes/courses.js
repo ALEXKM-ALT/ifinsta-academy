@@ -1,6 +1,7 @@
 ﻿const express = require('express');
 const router = express.Router();
 const { getAuth, requireAuth, requireRole } = require('../middleware/auth');
+const { awardBadgesForCourseCreated } = require('../lib/badges');
 
 const courseSelect = `
   c.*,
@@ -330,7 +331,10 @@ router.post('/', requireRole('super_admin', 'instructor', 'tutor'), (req, res) =
     ]
   );
 
-  res.status(201).json({ id: result.lastInsertRowid, message: 'Course created' });
+  const createdCourse = db.get('SELECT * FROM courses WHERE id = ?', [result.lastInsertRowid]);
+  const badges = awardBadgesForCourseCreated(db, createdCourse, req.auth.id);
+
+  res.status(201).json({ id: result.lastInsertRowid, message: 'Course created', badges });
 });
 
 // Update course
@@ -394,6 +398,7 @@ router.delete('/:id', requireRole('super_admin', 'instructor'), (req, res) => {
   db.run('DELETE FROM live_classes WHERE course_id = ?', [req.params.id]);
   db.run('DELETE FROM tutor_assignments WHERE course_id = ?', [req.params.id]);
   db.run('DELETE FROM enrollments WHERE course_id = ?', [req.params.id]);
+  db.run('DELETE FROM user_badges WHERE course_id = ?', [req.params.id]);
   db.run('DELETE FROM certificates WHERE course_id = ?', [req.params.id]);
   db.run('DELETE FROM courses WHERE id = ?', [req.params.id]);
   res.json({ message: 'Course deleted' });

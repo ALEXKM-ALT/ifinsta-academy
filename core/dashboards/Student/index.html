@@ -141,6 +141,16 @@
 
         <!-- Certificates -->
         <section id="tab-certificates" style="display:none;">
+          <div class="panel" style="margin-bottom:20px;">
+            <div class="panel-header">
+              <div>
+                <h2>My badges</h2>
+                <p>Digital badges you have earned, each with its own public verification link.</p>
+              </div>
+              <span class="badge badge-blue" id="badgeCount">0 badges</span>
+            </div>
+            <div id="badgeList"><p class="muted">Loading badges…</p></div>
+          </div>
           <div class="panel">
             <div class="panel-header">
               <div>
@@ -236,6 +246,7 @@
 
     let enrollments = [];
     let certificates = [];
+    let badges = [];
     let assessments = [];
     let notifications = [];
     let myPayments = [];
@@ -279,15 +290,17 @@
       const msg = document.getElementById('globalMsg');
       IFINSTA.clearMsg(msg);
       try {
-        const [enr, certs, dash, notifs, pays] = await Promise.all([
+        const [enr, certs, dash, notifs, pays, myBadges] = await Promise.all([
           IFINSTA.api('/api/enrollments/me'),
           IFINSTA.api('/api/certificates/me'),
           IFINSTA.api('/api/dashboard/student').catch(() => ({ assessments: [] })),
           IFINSTA.api('/api/notifications').catch(() => []),
-          IFINSTA.api('/api/payments/me').catch(() => [])
+          IFINSTA.api('/api/payments/me').catch(() => []),
+          IFINSTA.api('/api/badges/me').catch(() => [])
         ]);
         enrollments = Array.isArray(enr) ? enr : [];
         certificates = Array.isArray(certs) ? certs : [];
+        badges = Array.isArray(myBadges) ? myBadges : (Array.isArray(dash.badges) ? dash.badges : []);
         assessments = Array.isArray(dash.assessments) ? dash.assessments : [];
         notifications = Array.isArray(notifs) ? notifs : [];
         myPayments = Array.isArray(pays) ? pays : [];
@@ -448,7 +461,45 @@
       }
     }
 
+    function renderBadges() {
+      const wrap = document.getElementById('badgeList');
+      const count = document.getElementById('badgeCount');
+      if (count) count.textContent = `${badges.length} badge${badges.length === 1 ? '' : 's'}`;
+      if (!wrap) return;
+      if (!badges.length) {
+        wrap.innerHTML = `
+          <div class="empty-state">
+            <h3>No badges yet</h3>
+            <p>Complete a course, publish a course, or pass IFINSTA Labs to earn digital badges here.</p>
+          </div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="badge-grid">
+          ${badges.map(b => {
+            const badgeUrl = `/badge/?id=${encodeURIComponent(b.badge_credential_id || b.credential_id || b.id)}`;
+            return `
+              <article class="award-badge-card" style="--badge-accent:${IFINSTA.esc(b.badge_color || '#168a64')}">
+                <div class="badge-medallion" aria-hidden="true">${IFINSTA.esc(b.badge_icon || '🏅')}</div>
+                <div>
+                  <span class="badge badge-green">Earned</span>
+                  <h3>${IFINSTA.esc(b.badge_name)}</h3>
+                  <p>${IFINSTA.esc(b.badge_description || b.course_title || '')}</p>
+                  ${b.course_title ? `<p style="font-weight:700;color:var(--navy);">${IFINSTA.esc(b.course_title)}</p>` : ''}
+                  <div class="badge-id" style="margin:8px 0;">${IFINSTA.esc(b.badge_credential_id || b.credential_id || '')}</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <a class="btn btn-primary btn-sm" href="${badgeUrl}" target="_blank" rel="noopener">View badge</a>
+                    <button class="btn btn-outline btn-sm" onclick="IFINSTA.copy('${window.location.origin}${badgeUrl}')">Copy link</button>
+                  </div>
+                  <p style="font-size:.78rem;margin-top:8px;">Awarded ${IFINSTA.esc(IFINSTA.fmtDate(b.awarded_at))}</p>
+                </div>
+              </article>`;
+          }).join('')}
+        </div>`;
+    }
+
     function renderCertificates() {
+      renderBadges();
       const wrap = document.getElementById('certList');
       if (!certificates.length) {
         wrap.innerHTML = `
@@ -564,9 +615,10 @@
       try {
         const c = await IFINSTA.api('/api/certificates/verify/' + encodeURIComponent(id));
         const certNo = c.certificate_number || ('IFINSTA-' + c.id);
-        const verifyUrl = window.location.origin + '/verify/?id=' + encodeURIComponent(c.id);
+        const verifyUrl = window.location.origin + '/verify/?id=' + encodeURIComponent(certNo);
+        const linkedBadges = Array.isArray(c.badges) ? c.badges : [];
         body.innerHTML = `
-          <div style="border:1px solid #dbe5f3;border-radius:20px;padding:32px;background:linear-gradient(180deg,#fbfdff 0%,#f3f8ff 100%);">
+          <div class="certificate-art">
             <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:24px;">
               <div>
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
@@ -585,6 +637,7 @@
               </div>
             </div>
 
+            <div class="certificate-seal" aria-hidden="true">IF</div>
             <p style="color:var(--muted);margin-bottom:8px;">This is to certify that</p>
             <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);color:var(--navy);line-height:1.1;margin-bottom:18px;">${IFINSTA.esc(c.first_name)} ${IFINSTA.esc(c.last_name)}</h2>
             <p style="color:var(--muted);margin-bottom:8px;">has successfully completed the course</p>
@@ -596,14 +649,30 @@
               <div><div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Status</div><div style="font-weight:700;color:#168a64;margin-top:4px;">Valid</div></div>
             </div>
 
+            ${linkedBadges.length ? `
+              <div style="text-align:left;margin-bottom:22px;">
+                <h4 style="color:var(--navy);margin-bottom:10px;">Digital badges issued with this certificate</h4>
+                <div class="badge-grid">
+                  ${linkedBadges.map(b => `
+                    <a class="award-badge-card" style="--badge-accent:${IFINSTA.esc(b.badge_color || '#168a64')};text-decoration:none;" href="/badge/?id=${encodeURIComponent(b.badge_credential_id || b.credential_id)}" target="_blank" rel="noopener">
+                      <span class="badge-medallion" style="width:56px;height:56px;font-size:1.5rem;" aria-hidden="true">${IFINSTA.esc(b.badge_icon || '🏅')}</span>
+                      <span>
+                        <strong style="display:block;color:var(--navy);">${IFINSTA.esc(b.badge_name)}</strong>
+                        <span class="badge-id">${IFINSTA.esc(b.badge_credential_id || b.credential_id)}</span>
+                      </span>
+                    </a>`).join('')}
+                </div>
+              </div>` : ''}
+
             <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;">
               <div>
                 <div style="font-size:0.84rem;color:var(--muted);margin-bottom:6px;">Verification link</div>
                 <a class="link" href="${verifyUrl}" target="_blank" rel="noopener">${IFINSTA.esc(verifyUrl)}</a>
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="IFINSTA.copy('${verifyUrl}')">Copy link</button>
                 <button class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
-                <a class="btn btn-primary btn-sm" href="/verify/?id=${encodeURIComponent(c.id)}" target="_blank">Open verification page</a>
+                <a class="btn btn-primary btn-sm" href="/verify/?id=${encodeURIComponent(certNo)}" target="_blank">Open verification page</a>
               </div>
             </div>
           </div>`;

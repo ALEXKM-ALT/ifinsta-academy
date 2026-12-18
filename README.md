@@ -33,9 +33,9 @@ On Windows PowerShell, if `npm.ps1` is blocked, use `cmd /c "npm start"`.
 npm run test:e2e
 ```
 
-This seeds a throwaway database, boots the real server on port 4317, and runs 81 checks:
+This seeds a throwaway database, boots the real server on port 4317, and runs 86 checks:
 every public page and dashboard, register/login, free enrolment, lesson completion to 100%,
-certificate claim + public verification, paid enrolment → pay → unlock, quiz auto-grading,
+certificate claim + public verification, digital badge awards + verification, paid enrolment → pay → unlock, quiz auto-grading,
 reviews, notifications, instructor course/assessment/live-class creation, tutor/org/parent
 dashboards, support contact + tickets, admin analytics, password reset, and authz guards.
 
@@ -54,11 +54,14 @@ dashboards, support contact + tickets, admin analytics, password reset, and auth
    and sequential unlock (pass one lab to open the next). Python labs run in a sandbox with
    the dataset as a CSV file.
 6. **Earn** — claim a certificate with a unique credential ID (`IFINSTA-2026-XXXX`) and a
-   public verification page anyone can open — no screenshots needed.
+   public verification page anyone can open — no screenshots needed. Certificates also award
+   digital badges (Course Graduate, First Certificate); publishing a course awards Course
+   Creator, and publishing an AI/Data course awards AI Course Creator. Every badge has its
+   own public verification page at `/badge/?id=IFINSTA-BADGE-…`.
 
 ## Roles & dashboards
 
-- **Student** — overview, my courses, lesson workspace, assessments (take quizzes), IFINSTA Lab (guided data questions with datasets, editable SQL/Python, auto-saved drafts, instant marking), certificates with print/view, notifications.
+- **Student** — overview, my courses, lesson workspace, assessments (take quizzes), IFINSTA Lab (guided data questions with datasets, editable SQL/Python, auto-saved drafts, instant marking), certificates with print/view, digital badges with public verification links, notifications.
 - **Instructor** — stats, create courses, create assessments + questions, grade submissions, schedule live classes, student progress.
 - **Tutor** — assigned learners sorted by risk, live sessions to join.
 - **Organization** — team members, certificates, enrolments, spend.
@@ -83,10 +86,10 @@ dashboards, support contact + tickets, admin analytics, password reset, and auth
 ## Structure
 
 - `backend/` — server, schema, seed, routes (auth, courses, enrollments, learning,
-  assessments, certificates, payments, liveClasses, support, analytics, admin, academic,
+  assessments, certificates, badges, payments, liveClasses, support, analytics, admin, academic,
   users, dashboard, notifications)
 - `public website/` — Home, Courses (+ course detail), Programs, About, Pricing, Contact,
-  Help Center, Instructors, Tutors, Verify, Registration, Login, Reset password
+  Help Center, Instructors, Tutors, Verify, Badge verification, Registration, Login, Reset password
 - `core/dashboards/` — Student, Instructor, Tutor, Organization, Parent-Guardian, Super Admin
 - `scripts/e2e.js` — end-to-end test suite
 

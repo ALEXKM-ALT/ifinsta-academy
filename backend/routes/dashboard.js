@@ -45,6 +45,17 @@ router.get('/student', requireRole('student', 'super_admin', 'instructor', 'tuto
     [userId, userId, userId]
   );
 
+  const badges = db.all(
+    `SELECT ub.*, b.slug as badge_slug, b.name as badge_name, b.description as badge_description,
+            b.icon as badge_icon, b.color as badge_color, b.criteria as badge_criteria,
+            co.title as course_title
+     FROM user_badges ub
+     JOIN badges b ON b.id = ub.badge_id
+     LEFT JOIN courses co ON co.id = ub.course_id
+     WHERE ub.user_id = ? ORDER BY ub.awarded_at DESC`,
+    [userId]
+  );
+
   const recommended = db.all(
     `SELECT ${courseCardSelect} FROM courses c
      WHERE c.id NOT IN (SELECT course_id FROM enrollments WHERE user_id = ?)
@@ -64,10 +75,12 @@ router.get('/student', requireRole('student', 'super_admin', 'instructor', 'tuto
       certificates: certificates.length,
       avg_progress: avgProgress,
       lessons_completed: enrollments.reduce((sum, e) => sum + Number(e.completed_lessons || 0), 0),
-      assessments_passed: assessments.filter(a => Number(a.best_score) >= Number(a.pass_score || 70)).length
+      assessments_passed: assessments.filter(a => Number(a.best_score) >= Number(a.pass_score || 70)).length,
+      badges: badges.filter(b => (b.status || 'earned') === 'earned').length
     },
     enrollments,
     certificates,
+    badges,
     assessments,
     recommended
   });

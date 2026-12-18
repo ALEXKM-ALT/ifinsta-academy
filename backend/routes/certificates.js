@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const { getAuth, requireAuth, requireRole } = require('../middleware/auth');
 const { notify } = require('../lib/notify');
+const { awardBadgesForCertificate, withBadgeMeta } = require('../lib/badges');
 
 function makeCredentialId() {
   const year = new Date().getFullYear();
@@ -41,6 +42,7 @@ router.post('/claim', requireAuth, (req, res) => {
     [req.auth.id, course_id]
   );
   if (existing) {
+    awardBadgesForCertificate(db, existing, req.auth.id);
     return res.json({ ...withMeta(existing), alreadyIssued: true });
   }
 
@@ -50,6 +52,7 @@ router.post('/claim', requireAuth, (req, res) => {
     [req.auth.id, course_id, null, credentialId, 'issued']
   );
   const cert = db.get('SELECT * FROM certificates WHERE id = ?', [result.lastInsertRowid]);
+  awardBadgesForCertificate(db, cert, req.auth.id);
   const course = db.get('SELECT title FROM courses WHERE id = ?', [course_id]);
 
   notify(
@@ -70,13 +73,17 @@ router.post('/', requireRole('super_admin', 'instructor'), (req, res) => {
   if (!user_id || !course_id) return res.status(400).json({ error: 'user_id and course_id are required' });
   try {
     const existing = db.get('SELECT * FROM certificates WHERE user_id = ? AND course_id = ?', [user_id, course_id]);
-    if (existing) return res.json({ ...withMeta(existing), alreadyIssued: true });
+    if (existing) {
+      awardBadgesForCertificate(db, existing, req.auth.id);
+      return res.json({ ...withMeta(existing), alreadyIssued: true });
+    }
 
     const result = db.run(
       'INSERT INTO certificates (user_id, course_id, certificate_url, credential_id, status) VALUES (?, ?, ?, ?, ?)',
       [user_id, course_id, null, makeCredentialId(), 'issued']
     );
     const cert = db.get('SELECT * FROM certificates WHERE id = ?', [result.lastInsertRowid]);
+    awardBadgesForCertificate(db, cert, req.auth.id);
     notify(db, user_id, 'Certificate issued', 'A certificate has been issued to your account.', '/core/dashboards/Student/index.html?tab=certificates');
     res.status(201).json(withMeta(cert));
   } catch (err) {
@@ -151,6 +158,21 @@ router.get('/verify/:id', (req, res) => {
   );
   if (!cert) return res.status(404).json({ error: 'Certificate not found', valid: false });
   const meta = withMeta(cert);
+  try {
+    meta.badges = db.all(
+      `SELECT ub.*, b.slug as badge_slug, b.name as badge_name, b.description as badge_description,
+              b.icon as badge_icon, b.color as badge_color, b.criteria as badge_criteria,
+              c.title as course_title
+       FROM user_badges ub
+       JOIN badges b ON b.id = ub.badge_id
+       LEFT JOIN courses c ON c.id = ub.course_id
+       WHERE ub.user_id = ? AND (ub.course_id = ? OR ub.course_id IS NULL)
+       ORDER BY ub.awarded_at DESC`,
+      [cert.user_id, cert.course_id]
+    ).map(withBadgeMeta);
+  } catch (err) {
+    meta.badges = [];
+  }
   if (!meta.valid) {
     return res.status(410).json({ error: 'This certificate has been revoked.', valid: false, certificate: meta });
   }

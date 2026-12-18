@@ -72,6 +72,35 @@ function migrate(db) {
   // Live classes
   ensureColumn(db, 'live_classes', 'status', "TEXT DEFAULT 'scheduled'");
 
+  // Digital badges (existing databases get the tables on boot)
+  db.run(`CREATE TABLE IF NOT EXISTS badges (
+    id INTEGER PRIMARY KEY,
+    slug TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT,
+    icon TEXT DEFAULT '🏅',
+    color TEXT DEFAULT '#168a64',
+    criteria TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+  db.run(`CREATE TABLE IF NOT EXISTS user_badges (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    badge_id INTEGER NOT NULL,
+    course_id INTEGER,
+    credential_id TEXT UNIQUE,
+    evidence TEXT,
+    awarded_by INTEGER,
+    status TEXT DEFAULT 'earned',
+    awarded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (badge_id) REFERENCES badges(id),
+    FOREIGN KEY (course_id) REFERENCES courses(id),
+    FOREIGN KEY (awarded_by) REFERENCES users(id)
+  )`);
+  db.run('CREATE INDEX IF NOT EXISTS idx_user_badges_user ON user_badges(user_id)');
+  db.run('CREATE INDEX IF NOT EXISTS idx_user_badges_course ON user_badges(course_id)');
+
   // Indexes
   db.run('CREATE UNIQUE INDEX IF NOT EXISTS idx_certificates_credential ON certificates(credential_id)');
   db.run('CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)');
