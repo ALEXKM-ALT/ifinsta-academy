@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const initSqlJs = require('sql.js');
 const { migrate } = require('./lib/migrate');
 const { ensureBadgeCatalog, awardBadge } = require('./lib/badges');
+const { applyWebStudyContent } = require('./lib/studyContent');
 
 const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(__dirname, 'ifinsta.db');
 const now = Date.now();
@@ -27,9 +28,18 @@ async function seed() {
     db.run(sql, params);
     return lastId();
   };
+  const rows = (sql, params = []) => {
+    const stmt = db.prepare(sql);
+    stmt.bind(params);
+    const out = [];
+    while (stmt.step()) out.push(stmt.getAsObject());
+    stmt.free();
+    return out;
+  };
 
   // Clear data in dependency-safe order
   [
+    'practice_attempts', 'practice_questions',
     'lab_submissions', 'lab_exercises',
     'lesson_progress', 'submissions', 'questions', 'assessments', 'lessons', 'modules',
     'user_badges', 'badges',
@@ -310,6 +320,10 @@ async function seed() {
   addQuestion(webQuiz, 'CSS is used for styling web pages.', 'true_false', ['True', 'False'], 'True', 25);
   addQuestion(webQuiz, 'Which keyword declares a constant in JavaScript?', 'multiple_choice', ['var', 'let', 'const', 'define'], 'const', 25);
   addQuestion(webQuiz, 'What does DOM stand for?', 'short_answer', null, 'Document Object Model', 25);
+
+  // Web Development study pack: bit-by-bit notes, practice questions,
+  // Final Exam Revision module, module quizzes and the final exam.
+  applyWebStudyContent({ insert, rows, courseId: webId });
 
   const pythonQuiz = insert(
     `INSERT INTO assessments (course_id, title, description, type, total_points, time_limit_minutes, pass_score, max_attempts, instructions)

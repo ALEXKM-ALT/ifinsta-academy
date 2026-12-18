@@ -25,7 +25,7 @@ router.get('/course/:courseId', (req, res) => {
     `SELECT a.*,
        (SELECT COUNT(*) FROM questions q WHERE q.assessment_id = a.id) as question_count,
        (SELECT COUNT(*) FROM submissions s WHERE s.assessment_id = a.id) as submission_count
-     FROM assessments a WHERE a.course_id = ? ORDER BY a.created_at DESC`,
+     FROM assessments a WHERE a.course_id = ? ORDER BY CASE WHEN a.type = 'exam' THEN 1 ELSE 0 END, a.id ASC`,
     [req.params.courseId]
   );
 

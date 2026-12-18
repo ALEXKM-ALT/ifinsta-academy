@@ -33,7 +33,7 @@ On Windows PowerShell, if `npm.ps1` is blocked, use `cmd /c "npm start"`.
 npm run test:e2e
 ```
 
-This seeds a throwaway database, boots the real server on port 4317, and runs 86 checks:
+This seeds a throwaway database, boots the real server on port 4317, and runs 92 checks:
 every public page and dashboard, register/login, free enrolment, lesson completion to 100%,
 certificate claim + public verification, digital badge awards + verification, paid enrolment → pay → unlock, quiz auto-grading,
 reviews, notifications, instructor course/assessment/live-class creation, tutor/org/parent
@@ -45,11 +45,14 @@ dashboards, support contact + tickets, admin analytics, password reset, and auth
    catalogue (category, level, price, search, sort) with ratings and learner counts.
 2. **Enrol** — free courses unlock instantly; paid courses create a pending payment that must
    be completed (demo checkout) before lessons open.
-3. **Learn** — lesson workspace with modules, resources, previews and evidence-based progress
+3. **Learn** — lesson workspace with modules, resources, previews, bit-by-bit study notes
+   under every lesson (with highlighted exam-focus points), per-lesson practice questions
+   with instant explanations, and evidence-based progress
    (progress = completed lessons / total lessons).
-4. **Prove** — auto-graded quizzes (70% pass, up to 3 attempts, best score counts) with
-   instant feedback and notifications at every step.
-5. **Lab** — IFINSTA Lab guided data questions: dataset preview, editable SQL/Python/answer
+4. **Prove** — auto-graded module quizzes, a final exam, and a Final Exam Revision module
+   of bit-by-bit notes (70% pass, up to 3 attempts, best score counts) with instant
+   feedback and notifications at every step.
+5. **Lab** — IFINSTA Lab guided data questions in Data Science with Python: dataset preview, editable SQL/Python/answer
    editor with auto-saving drafts, instant auto-marking (correct = passed), attempt history,
    and sequential unlock (pass one lab to open the next). Python labs run in a sandbox with
    the dataset as a CSV file.
@@ -61,7 +64,7 @@ dashboards, support contact + tickets, admin analytics, password reset, and auth
 
 ## Roles & dashboards
 
-- **Student** — overview, my courses, lesson workspace, assessments (take quizzes), IFINSTA Lab (guided data questions with datasets, editable SQL/Python, auto-saved drafts, instant marking), certificates with print/view, digital badges with public verification links, notifications.
+- **Student** — overview, my courses, lesson workspace (bit-by-bit notes + practice questions per lesson), assessments (module quizzes + final exam), IFINSTA Lab in Data Science (guided data questions with datasets, editable SQL/Python, auto-saved drafts, instant marking), certificates with print/view, digital badges with public verification links, notifications.
 - **Instructor** — stats, create courses, create assessments + questions, grade submissions, schedule live classes, student progress.
 - **Tutor** — assigned learners sorted by risk, live sessions to join.
 - **Organization** — team members, certificates, enrolments, spend.
@@ -86,7 +89,7 @@ dashboards, support contact + tickets, admin analytics, password reset, and auth
 ## Structure
 
 - `backend/` — server, schema, seed, routes (auth, courses, enrollments, learning,
-  assessments, certificates, badges, payments, liveClasses, support, analytics, admin, academic,
+  assessments, certificates, badges, practice, payments, liveClasses, support, analytics, admin, academic,
   users, dashboard, notifications)
 - `public website/` — Home, Courses (+ course detail), Programs, About, Pricing, Contact,
   Help Center, Instructors, Tutors, Verify, Badge verification, Registration, Login, Reset password

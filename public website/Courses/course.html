@@ -64,6 +64,7 @@
             <p id="courseDescription" class="muted">Loading...</p>
             <div id="outcomesWrap"></div>
             <div id="requirementsWrap"></div>
+            <div id="labInfoWrap"></div>
             <div class="callout" style="margin-top:18px;">
               <strong>Certificate included.</strong> Complete the lessons and pass the course assessment to claim a verifiable IFINSTA certificate with a public credential ID.
             </div>
@@ -396,6 +397,29 @@
         document.getElementById('requirementsWrap').innerHTML = requirements.length ? `
           <h3 style="color:var(--navy);font-size:1.05rem;margin:20px 0 10px;">Requirements</h3>
           <ul class="check-list">${requirements.map(o => `<li>${IFINSTA.esc(o)}</li>`).join('')}</ul>` : '';
+
+        try {
+          const labs = await IFINSTA.api('/api/labs/course/' + encodeURIComponent(course.id));
+          if (Array.isArray(labs) && labs.length) {
+            document.getElementById('labInfoWrap').innerHTML = `
+              <div style="margin-top:20px;border:1px solid #b9cceb;background:linear-gradient(180deg,#f8fbff,#fff);border-radius:16px;padding:18px;">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+                  <div>
+                    <h3 style="color:var(--navy);font-size:1.05rem;">🧪 IFINSTA Lab — included in this course</h3>
+                    <p class="muted" style="margin-top:6px;font-size:.92rem;">${labs.length} guided data lab${labs.length === 1 ? '' : 's'} with real datasets: edit SQL/Python answers, auto-save drafts, and get marked correct instantly — one question at a time.</p>
+                  </div>
+                  <span class="badge badge-blue">${labs.length} labs</span>
+                </div>
+                <ul class="check-list" style="margin-top:10px;">
+                  ${labs.map(l => `<li>${IFINSTA.esc(l.title)} <span class="muted">(${IFINSTA.esc(l.type || 'lab')})</span></li>`).join('')}
+                </ul>
+                <div style="margin-top:14px;">
+                  <a class="btn btn-primary btn-sm" href="/core/dashboards/Student/index.html?tab=labs">Open IFINSTA Lab</a>
+                  <span class="muted" style="font-size:.82rem;margin-left:8px;">Enrol and complete payment (if any) to unlock the lab workspace.</span>
+                </div>
+              </div>`;
+          }
+        } catch (e) { /* courses without labs simply omit the card */ }
 
         renderCurriculum(course);
         renderInstructor(course);

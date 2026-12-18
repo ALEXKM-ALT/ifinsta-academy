@@ -36,12 +36,13 @@ router.get('/student', requireRole('student', 'super_admin', 'instructor', 'tuto
 
   const assessments = db.all(
     `SELECT a.*, co.title as course_title,
+       (SELECT COUNT(*) FROM questions q WHERE q.assessment_id = a.id) as question_count,
        (SELECT MAX(s.score) FROM submissions s WHERE s.assessment_id = a.id AND s.student_id = ?) as best_score,
        (SELECT COUNT(*) FROM submissions s WHERE s.assessment_id = a.id AND s.student_id = ?) as attempts
      FROM assessments a
      JOIN courses co ON a.course_id = co.id
      JOIN enrollments e ON e.course_id = a.course_id AND e.user_id = ?
-     ORDER BY a.created_at DESC`,
+     ORDER BY CASE WHEN a.type = 'exam' THEN 1 ELSE 0 END, a.id ASC`,
     [userId, userId, userId]
   );
 

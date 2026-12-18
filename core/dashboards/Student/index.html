@@ -553,6 +553,13 @@
               <div class="bar ${Number(enrollment.progress)>=100 ? 'green':''}"><span style="width:${Math.max(0,Math.min(100,Number(enrollment.progress||0)))}%"></span></div>
             </div>
           </div>
+          <div class="callout" style="display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:20px;">
+            <div>
+              <strong>Study bit by bit.</strong>
+              <span>Read the notes under each lesson, answer its practice questions, then take the module quizzes and final exam in Assessments.</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="showTab('assessments')">Go to quizzes &amp; final exam</button>
+          </div>
           ${modules.map((m, idx) => `
             <div style="padding:16px 0;border-bottom:1px solid #edf1f7;">
               <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
@@ -572,6 +579,16 @@
                         <div style="font-weight:700;color:var(--navy);">${IFINSTA.esc(l.title)}</div>
                         <div class="muted" style="font-size:0.86rem;margin-top:4px;">${IFINSTA.esc(l.content || 'Lesson content will appear here.')}${l.duration_minutes ? ` · ${l.duration_minutes} min` : ''}</div>
                         ${l.video_url ? `<div style="margin-top:6px;"><a class="link" href="${IFINSTA.esc(l.video_url)}" target="_blank" rel="noopener">Open lesson resource</a></div>` : ''}
+                        ${lessonNotesHtml(l)}
+                        <div class="practice-box" id="practice-box-${l.id}">
+                          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <strong style="color:var(--navy);font-size:.9rem;">✎ Practice questions</strong>
+                            <span class="muted" id="practice-summary-${l.id}" style="font-size:.82rem;">Answer bit by bit — instant feedback.</span>
+                          </div>
+                          <div id="practice-body-${l.id}" style="margin-top:8px;">
+                            <button class="btn btn-outline btn-sm" onclick="loadPractice(${l.id})">Practice this lesson</button>
+                          </div>
+                        </div>
                       </div>
                       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
                         <span class="badge ${done ? 'badge-green':'badge-gray'}">${done ? 'Completed' : 'Not done'}</span>
@@ -604,6 +621,97 @@
         IFINSTA.setMsg(msg, completed ? 'Lesson marked as complete.' : 'Lesson marked as not done.', 'success');
       } catch (e) {
         IFINSTA.setMsg(msg, e.message || 'Could not update lesson progress.', 'error');
+      }
+    }
+
+    function lessonNotesHtml(lesson) {
+      const lines = String(lesson.transcript || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return '';
+      const items = lines.map(line => {
+        if (/^EXAM FOCUS\s*—/i.test(line)) {
+          return `<li class="exam-focus"><strong>Exam focus:</strong> ${IFINSTA.esc(line.replace(/^EXAM FOCUS\s*—\s*/i, ''))}</li>`;
+        }
+        const splitAt = line.indexOf(' — ');
+        if (splitAt > 0 && splitAt <= 24) {
+          return `<li><strong>${IFINSTA.esc(line.slice(0, splitAt))} —</strong> ${IFINSTA.esc(line.slice(splitAt + 3))}</li>`;
+        }
+        return `<li>${IFINSTA.esc(line)}</li>`;
+      }).join('');
+      return `
+        <div class="lesson-notes">
+          <div class="lesson-notes-title">📝 Study notes — bit by bit</div>
+          <ul>${items}</ul>
+        </div>`;
+    }
+
+    async function loadPractice(lessonId) {
+      const body = document.getElementById('practice-body-' + lessonId);
+      if (!body) return;
+      body.innerHTML = '<p class="muted">Loading practice questions…</p>';
+      try {
+        const data = await IFINSTA.api('/api/practice/lessons/' + encodeURIComponent(lessonId));
+        renderPractice(lessonId, data);
+      } catch (e) {
+        body.innerHTML = `<div class="form-msg error" style="display:block;">${IFINSTA.esc(e.message || 'Could not load practice questions.')}</div>`;
+      }
+    }
+
+    function renderPractice(lessonId, data) {
+      const body = document.getElementById('practice-body-' + lessonId);
+      const summary = document.getElementById('practice-summary-' + lessonId);
+      if (!body) return;
+      if (summary) summary.textContent = data.total
+        ? `${data.correct_count}/${data.total} correct so far`
+        : 'No practice questions for this lesson yet.';
+      const questions = data.questions || [];
+      if (!questions.length) {
+        body.innerHTML = '<p class="muted" style="margin:0;">Practice questions coming soon for this lesson — use the module quiz in Assessments meanwhile.</p>';
+        return;
+      }
+      body.innerHTML = questions.map((q, i) => {
+        const opts = IFINSTA.parseList(q.options);
+        const control = opts.length
+          ? opts.map(o => `<label class="quiz-option" style="margin-top:8px;"><input type="radio" name="practice_${q.id}" value="${IFINSTA.esc(o)}"><span>${IFINSTA.esc(o)}</span></label>`).join('')
+          : `<input class="input" name="practice_${q.id}" placeholder="Type your answer" autocomplete="off" style="margin-top:8px;">`;
+        const lastBadge = q.last_correct === true
+          ? ' <span class="badge badge-green">Correct ✓</span>'
+          : (q.last_correct === false ? ' <span class="badge badge-red">Try again</span>' : '');
+        return `
+          <div class="practice-question">
+            <div style="font-weight:700;color:var(--navy);">${i + 1}. ${IFINSTA.esc(q.prompt)}${lastBadge}</div>
+            ${control}
+            <div style="margin-top:8px;"><button class="btn btn-soft btn-sm" onclick="checkPractice(${lessonId}, ${q.id})">Check answer</button></div>
+            <div id="practice-feedback-${q.id}"></div>
+          </div>`;
+      }).join('');
+    }
+
+    async function checkPractice(lessonId, questionId) {
+      const box = document.getElementById('practice-feedback-' + questionId);
+      if (!box) return;
+      const checked = document.querySelector(`input[name="practice_${questionId}"]:checked`);
+      const typed = document.querySelector(`input[name="practice_${questionId}"]:not([type="radio"])`);
+      const answer = checked ? checked.value : (typed ? typed.value.trim() : '');
+      if (!answer) {
+        box.innerHTML = '<div class="practice-feedback wrong">Choose or type an answer first.</div>';
+        return;
+      }
+      box.innerHTML = '<p class="muted" style="margin-top:8px;">Checking…</p>';
+      try {
+        const r = await IFINSTA.api('/api/practice/questions/' + questionId + '/attempt', {
+          method: 'POST',
+          body: JSON.stringify({ answer })
+        });
+        box.innerHTML = `
+          <div class="practice-feedback ${r.correct ? 'correct' : 'wrong'}">
+            <strong>${r.correct ? 'Correct ✓ Well done — bit by bit you are getting it.' : 'Not quite yet — review the note above and try again.'}</strong>
+            <div style="margin-top:4px;">Correct answer: <strong>${IFINSTA.esc(r.correct_answer)}</strong></div>
+            ${r.explanation ? `<div style="margin-top:4px;">${IFINSTA.esc(r.explanation)}</div>` : ''}
+          </div>`;
+        const summary = document.getElementById('practice-summary-' + lessonId);
+        if (summary) summary.textContent = `${r.correct_count}/${r.total} correct so far`;
+      } catch (e) {
+        box.innerHTML = `<div class="form-msg error" style="display:block;margin-top:8px;">${IFINSTA.esc(e.message || 'Could not check that answer.')}</div>`;
       }
     }
 
@@ -756,11 +864,11 @@
           <div class="enroll-item" style="align-items:center;">
             <div class="enroll-icon ic-teal">✎</div>
             <div class="enroll-body">
-              <h3>${IFINSTA.esc(a.title)}</h3>
-              <p class="meta">${IFINSTA.esc(a.course_title || '')} • Pass ${a.pass_score || 70}% • ${a.attempts || 0}/${a.max_attempts || 3} attempts used</p>
+              <h3>${IFINSTA.esc(a.title)} <span class="badge ${a.type === 'exam' ? 'badge-red' : 'badge-blue'}" style="margin-left:6px;">${a.type === 'exam' ? 'Final exam' : (a.type || 'Quiz')}</span></h3>
+              <p class="meta">${IFINSTA.esc(a.course_title || '')} • ${a.question_count ? a.question_count + ' questions • ' : ''}Pass ${a.pass_score || 70}% • ${a.attempts || 0}/${a.max_attempts || 3} attempts used${a.type === 'exam' ? ' • Revise the Final Exam Revision lessons first' : ''}</p>
               <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <span class="badge ${passed ? 'badge-green' : 'badge-gray'}">${a.best_score === null || a.best_score === undefined ? 'Not taken' : 'Best: ' + Number(a.best_score).toFixed(0) + '%'}</span>
-                ${left > 0 ? `<button class="btn btn-primary btn-sm" onclick="takeQuiz(${a.id})">${a.attempts ? 'Retake quiz' : 'Take quiz'}</button>` : '<span class="badge badge-red">No attempts left</span>'}
+                ${left > 0 ? `<button class="btn btn-primary btn-sm" onclick="takeQuiz(${a.id})">${a.attempts ? (a.type === 'exam' ? 'Retake final exam' : 'Retake quiz') : (a.type === 'exam' ? 'Start final exam' : 'Take quiz')}</button>` : '<span class="badge badge-red">No attempts left</span>'}
               </div>
             </div>
           </div>`;
@@ -778,7 +886,7 @@
         const qs = quiz.questions || [];
         area.innerHTML = `
           <div class="divider"></div>
-          <h3 style="color:var(--navy);font-size:1.15rem;">${IFINSTA.esc(quiz.title)}</h3>
+          <h3 style="color:var(--navy);font-size:1.15rem;">${IFINSTA.esc(quiz.title)} ${quiz.type === 'exam' ? '<span class="badge badge-red" style="margin-left:6px;">Final exam</span>' : ''}</h3>
           ${quiz.instructions ? `<p class="muted" style="margin:6px 0 14px;">${IFINSTA.esc(quiz.instructions)}</p>` : ''}
           <p class="muted" style="font-size:.88rem;margin-bottom:14px;">${qs.length} questions · Pass ${quiz.pass_score || 70}% · Attempt ${(quiz.attempts || 0) + 1} of ${quiz.max_attempts || 3}</p>
           <form id="quizForm">

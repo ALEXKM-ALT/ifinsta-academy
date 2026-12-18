@@ -155,6 +155,24 @@ async function main() {
 
     const freeLearn = await req('/api/learning/enrollment/' + freeEnroll.id, { token });
     check('free course lessons load', freeLearn.total_lessons > 0, `${freeLearn.total_lessons} lessons`);
+    const firstLesson = freeLearn.modules[0].lessons[0];
+    check('bit-by-bit lesson notes present', String(firstLesson.transcript || '').includes('BIT 1'), firstLesson.title);
+    const practice = await req('/api/practice/lessons/' + firstLesson.id, { token });
+    check('practice questions hide answers', practice.questions.length >= 2 && practice.questions.every(q => q.correct_answer === undefined), `${practice.questions.length} questions`);
+    const firstPractice = practice.questions[0];
+    const wrongAttempt = await req('/api/practice/questions/' + firstPractice.id + '/attempt', {
+      method: 'POST', token, body: { answer: (firstPractice.options && firstPractice.options[0]) || 'x' }
+    });
+    check('practice attempt gives explanation', typeof wrongAttempt.correct === 'boolean' && !!wrongAttempt.correct_answer && !!wrongAttempt.explanation);
+    const rightAttempt = await req('/api/practice/questions/' + firstPractice.id + '/attempt', {
+      method: 'POST', token, body: { answer: wrongAttempt.correct_answer }
+    });
+    check('practice correct answer marked correct', rightAttempt.correct === true);
+    const webAssessments = await req('/api/assessments/course/' + web.id, { token });
+    const finalExam = webAssessments.find(a => a.type === 'exam');
+    check('final exam exists with 10 questions', !!finalExam && Number(finalExam.question_count) === 10, finalExam ? finalExam.title : 'missing');
+    const finalTake = await req('/api/assessments/' + finalExam.id + '/take', { token });
+    check('final exam takeable, answers hidden', finalTake.questions.length === 10 && finalTake.questions.every(q => q.correct_answer === undefined));
     let summary = null;
     for (const mod of freeLearn.modules) {
       for (const lesson of mod.lessons) {

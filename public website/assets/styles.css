@@ -565,6 +565,28 @@ body { -webkit-font-smoothing: antialiased; }
 .quiz-result.passed { background: var(--green-soft); border-color: #ccebdd; }
 .quiz-result.failed { background: #fff7f7; border-color: #f3caca; }
 
+/* Lesson notes + practice (bit by bit) */
+.lesson-notes {
+  margin-top: 12px; background: #f8fbff; border: 1px solid #e3ebf7;
+  border-radius: 12px; padding: 12px 14px;
+}
+.lesson-notes-title { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+.lesson-notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.lesson-notes li { color: var(--ink-soft); font-size: .88rem; line-height: 1.5; }
+.lesson-notes li.exam-focus {
+  background: #fff6e3; border: 1px solid #f0dcab; border-radius: 8px;
+  padding: 7px 10px; margin-left: -18px; padding-left: 28px; list-style-position: inside;
+}
+.practice-box {
+  margin-top: 12px; background: #fff; border: 1px dashed #b9cceb;
+  border-radius: 12px; padding: 12px 14px;
+}
+.practice-question { padding: 12px 0; border-top: 1px solid #edf1f7; }
+.practice-question:first-child { border-top: 0; padding-top: 4px; }
+.practice-feedback { margin-top: 10px; border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
+.practice-feedback.correct { background: var(--green-soft); border: 1px solid #ccebdd; color: #14664d; }
+.practice-feedback.wrong { background: #fff7f7; border: 1px solid #f3caca; color: #8c2b2b; }
+
 /* Lesson rows */
 .lesson-row { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .lesson-row.done { background: #f4fbf8; border-color: #ccebdd; }

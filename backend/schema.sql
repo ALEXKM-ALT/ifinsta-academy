@@ -139,6 +139,34 @@ CREATE TABLE IF NOT EXISTS submissions (
   FOREIGN KEY (graded_by) REFERENCES users(id)
 );
 
+-- Bit-by-bit lesson practice questions with instant feedback
+CREATE TABLE IF NOT EXISTS practice_questions (
+  id INTEGER PRIMARY KEY,
+  lesson_id INTEGER NOT NULL,
+  prompt TEXT NOT NULL,
+  type TEXT CHECK (type IN ('multiple_choice', 'true_false', 'short_answer')),
+  options TEXT,
+  correct_answer TEXT NOT NULL,
+  explanation TEXT,
+  sort_order INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (lesson_id) REFERENCES lessons(id)
+);
+
+CREATE TABLE IF NOT EXISTS practice_attempts (
+  id INTEGER PRIMARY KEY,
+  question_id INTEGER NOT NULL,
+  student_id INTEGER NOT NULL,
+  answer TEXT,
+  correct INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (question_id) REFERENCES practice_questions(id),
+  FOREIGN KEY (student_id) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_practice_questions_lesson ON practice_questions(lesson_id);
+CREATE INDEX IF NOT EXISTS idx_practice_attempts_student ON practice_attempts(student_id);
+
 CREATE TABLE IF NOT EXISTS live_classes (
   id INTEGER PRIMARY KEY,
   course_id INTEGER NOT NULL,
